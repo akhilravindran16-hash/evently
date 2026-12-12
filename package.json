@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "db:reset": "bash scripts/db-reset.sh evently",
-    "db:seed-demo": "tsx scripts/seed-demo.ts"
+    "db:seed-demo": "tsx scripts/seed-demo.ts",
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^8.0.0",

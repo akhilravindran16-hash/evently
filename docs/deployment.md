@@ -7,10 +7,10 @@ to keep latency low and data in the EU.
 ## 1. Supabase
 
 1. Create a project in region **eu-west-1 (Ireland)**.
-2. Apply migrations: `supabase link --project-ref <ref>` then `supabase db push`
-   (or paste each file in `supabase/migrations/` into the SQL editor, in order).
-3. Run `supabase/seed.sql` once (categories, countries, plans, default fee rules, settings).
-   Do **not** run `scripts/seed-demo.ts` against production.
+2. Migrations and `supabase/seed.sql` are applied automatically by
+   `scripts/migrate.mjs` before each Vercel production build (tracked in
+   `public.schema_migrations`). To run them by hand: `DATABASE_URL=... npm run db:migrate`.
+3. Do **not** run `scripts/seed-demo.ts` against production unless you want demo data there.
 4. Auth > URL configuration: Site URL `https://yourdomain.com`; redirect URL
    `https://yourdomain.com/auth/callback`.
 5. Auth > Providers: Email (magic link and password). Optional Google OAuth.
