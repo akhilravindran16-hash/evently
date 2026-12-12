@@ -199,6 +199,7 @@ create table events (
   description text not null default '',
   category_id int references event_categories (id),
   tags text[] not null default '{}',
+  lineup jsonb not null default '[]'::jsonb check (jsonb_typeof(lineup) = 'array'), -- [{name, role, image_url, time}]
   cover_image_url text,
   status event_status not null default 'draft',
   publish_at timestamptz,

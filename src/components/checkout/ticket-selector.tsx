@@ -1,0 +1,136 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronRight, KeyRound, Tag } from "lucide-react";
+import { QuantityStepper } from "@/components/ui/quantity";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
+import { Sheet } from "@/components/ui/sheet";
+import { money, moneyExact } from "@/lib/format";
+import { cn } from "@/lib/cn";
+
+interface T {
+  id: string; name: string; description: string; kind: string; price_cents: number; currency: string; admits: number;
+  min_per_order: number; max_per_order: number; sales_start: string | null; sales_end: string | null; remaining: number;
+}
+interface Quote { subtotalCents: number; discountCents: number; feeCents: number; feeTaxCents: number; totalCents: number; ticketCount: number; promoError: string | null; error?: string }
+
+export function TicketSelector({ event, types, accessCode, canUseCode }: { event: { id: string; slug: string; currency: string }; types: T[]; accessCode: string | null; canUseCode: boolean }) {
+  const router = useRouter();
+  const [qty, setQty] = useState<Record<string, number>>({});
+  const [promo, setPromo] = useState("");
+  const [promoDraft, setPromoDraft] = useState("");
+  const [sheet, setSheet] = useState<null | "promo" | "code">(null);
+  const [codeDraft, setCodeDraft] = useState(accessCode ?? "");
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [loading, setLoading] = useState(false);
+  const items = useMemo(() => Object.entries(qty).filter(([, q]) => q > 0).map(([ticketTypeId, quantity]) => ({ ticketTypeId, quantity })), [qty]);
+  const count = items.reduce((a, i) => a + i.quantity, 0);
+  const now = Date.now();
+
+  useEffect(() => {
+    if (items.length === 0) {
+      setQuote(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    setLoading(true);
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/checkout/quote", { method: "POST", signal: ctrl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: event.id, items, promoCode: promo || null }) });
+        setQuote(await res.json());
+      } catch {
+        /* aborted */
+      } finally {
+        setLoading(false);
+      }
+    }, 200);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [items, promo, event.id]);
+
+  const proceed = () => {
+    const p = new URLSearchParams({ e: event.slug, items: items.map((i) => `${i.ticketTypeId}:${i.quantity}`).join(",") });
+    if (promo && !quote?.promoError) p.set("promo", promo);
+    if (accessCode) p.set("code", accessCode);
+    router.push(`/checkout?${p}`);
+  };
+
+  return (
+    <div className="flex flex-1 flex-col gap-3 pb-40 md:pb-6">
+      {types.length === 0 ? <p className="rounded-card bg-surface p-5 text-muted">No tickets are available right now.</p> : null}
+      {types.map((t) => {
+        const notYet = t.sales_start && new Date(t.sales_start).getTime() > now;
+        const ended = t.sales_end && new Date(t.sales_end).getTime() <= now;
+        const soldOut = t.remaining <= 0;
+        const disabled = Boolean(notYet || ended || soldOut);
+        const q = qty[t.id] ?? 0;
+        const max = Math.min(t.max_per_order, t.remaining);
+        return (
+          <div key={t.id} className={cn("flex items-center gap-4 rounded-card bg-surface p-5 ring-1 transition", q > 0 ? "ring-accent" : "ring-transparent", disabled && "opacity-55")}>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{t.name}</p>
+              <p className="text-lg font-semibold">{t.price_cents === 0 ? "Free" : moneyExact(t.price_cents, t.currency)}{t.admits > 1 ? <span className="ml-1 text-sm font-normal text-muted">· admits {t.admits}</span> : null}</p>
+              <p className="mt-1 text-sm text-muted">
+                {soldOut ? "Sold out" : notYet ? `On sale ${new Date(t.sales_start!).toLocaleString("en-IE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ended ? "Sales ended" : t.description || (t.remaining <= 10 ? `Only ${t.remaining} left` : "")}
+              </p>
+            </div>
+            <QuantityStepper
+              label={t.name}
+              value={q}
+              max={max}
+              disabled={disabled}
+              onChange={(v) => setQty((s) => ({ ...s, [t.id]: v > 0 && v < t.min_per_order ? (v > q ? t.min_per_order : 0) : v }))}
+            />
+          </div>
+        );
+      })}
+
+      <button onClick={() => { setPromoDraft(promo); setSheet("promo"); }} className="flex items-center gap-3 rounded-card bg-surface px-5 py-4 text-left">
+        <Tag className="size-5 text-muted" />
+        <span className="flex-1">{promo ? <>Promo <span className="font-semibold">{promo.toUpperCase()}</span>{quote?.promoError ? <span className="block text-sm text-danger">{quote.promoError}</span> : quote?.discountCents ? <span className="block text-sm text-accent">−{money(quote.discountCents, event.currency)}</span> : null}</> : "Have a promo code?"}</span>
+        <ChevronRight className="size-5 text-muted" />
+      </button>
+      {canUseCode ? (
+        <button onClick={() => setSheet("code")} className="flex items-center gap-3 rounded-card bg-surface p-5 text-left">
+          <KeyRound className="size-5 text-muted" />
+          <span className="flex-1">{accessCode ? <>Access code <span className="font-semibold">{accessCode}</span></> : "Unlock hidden tickets with an access code"}</span>
+          <ChevronRight className="size-5 text-muted" />
+        </button>
+      ) : null}
+
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-ink px-5 pb-safe md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0">
+        <div className="mx-auto max-w-xl border-t border-white/10 pt-5" />
+        <div className="mx-auto flex max-w-xl flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-muted">{count ? `Total (${count} ticket${count === 1 ? "" : "s"})` : "Total"}</span>
+            <span className={cn("text-2xl font-semibold tabular-nums", loading && "opacity-50")}>{quote && !quote.error ? moneyExact(quote.totalCents, event.currency) : moneyExact(0, event.currency)}</span>
+          </div>
+          {quote && !quote.error && quote.feeCents > 0 ? (
+            <p className="-mt-2 text-right text-xs text-muted">Includes {moneyExact(quote.feeCents, event.currency)} booking fee{quote.feeTaxCents ? ` (incl. ${moneyExact(quote.feeTaxCents, event.currency)} VAT)` : ""}</p>
+          ) : null}
+          {quote?.error ? <p className="text-sm text-danger">{quote.error}</p> : null}
+          <Button size="lg" disabled={count === 0 || loading || Boolean(quote?.error)} onClick={proceed}>Continue to checkout</Button>
+        </div>
+      </div>
+
+      <Sheet open={sheet === "promo"} onClose={() => setSheet(null)} title="Promo code">
+        <form onSubmit={(e) => { e.preventDefault(); setPromo(promoDraft.trim()); setSheet(null); }} className="flex flex-col gap-3">
+          <Input autoFocus value={promoDraft} onChange={(e) => setPromoDraft(e.target.value)} placeholder="Enter code" autoCapitalize="characters" maxLength={40} />
+          <div className="flex gap-3">
+            {promo ? <Button type="button" variant="secondary" className="flex-1" onClick={() => { setPromo(""); setSheet(null); }}>Remove</Button> : null}
+            <Button className="flex-1">Apply</Button>
+          </div>
+        </form>
+      </Sheet>
+      <Sheet open={sheet === "code"} onClose={() => setSheet(null)} title="Access code">
+        <form onSubmit={(e) => { e.preventDefault(); router.replace(`/event/${event.slug}/tickets?code=${encodeURIComponent(codeDraft.trim())}`); setSheet(null); }} className="flex flex-col gap-3">
+          <Input autoFocus value={codeDraft} onChange={(e) => setCodeDraft(e.target.value)} placeholder="Enter access code" maxLength={40} />
+          <Button>Unlock tickets</Button>
+        </form>
+      </Sheet>
+    </div>
+  );
+}

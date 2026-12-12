@@ -1,4 +1,5 @@
 import "server-only";
+import { randomInt } from "node:crypto";
 import { sql, type Db, type Tx } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { calculateFees, perTicketNetPrices, applyBps, type FeeBreakdown } from "@/lib/fees/engine";
@@ -61,7 +62,8 @@ interface TicketTypeRow {
 }
 
 function newReference() {
-  return `EV-${humanCode(4)}-${humanCode(4)}`;
+  const digits = () => String(randomInt(0, 10000)).padStart(4, "0");
+  return `EVT-${digits()}-${digits()}`;
 }
 
 /**

@@ -25,7 +25,7 @@ export function SaveButton({ eventId, saved, className, size = "md" }: { eventId
       }}
       className={cn("flex items-center justify-center rounded-full bg-ink/55 text-fg backdrop-blur-md transition active:scale-90", size === "sm" ? "size-8" : "size-10", className)}
     >
-      <Heart className={cn(size === "sm" ? "size-4" : "size-5", optimistic && "fill-accent text-accent")} />
+      <Heart className={cn(size === "sm" ? "size-5" : "size-5", optimistic && "fill-accent text-accent")} />
     </button>
   );
 }

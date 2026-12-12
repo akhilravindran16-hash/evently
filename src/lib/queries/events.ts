@@ -126,6 +126,7 @@ export interface EventDetail extends EventCardData {
   waitlist_enabled: boolean;
   transfers_enabled: boolean;
   tags: string[];
+  lineup: { name: string; role?: string; time?: string; image_url?: string }[];
   organiser_name: string;
   organiser_slug: string;
   organiser_logo: string | null;
@@ -138,7 +139,7 @@ export async function getEventBySlug(slug: string, opts: { includeUnpublished?: 
   const [e] = await sql<EventDetail[]>`
     select ${cardColumns}, e.organiser_id, e.summary, e.description, e.status, e.age_restriction, e.accessibility_info, e.policies,
            e.refund_policy, e.address_line, e.postcode, e.country, e.meeting_point_note, e.capacity, e.seating_mode,
-           e.waitlist_enabled, e.transfers_enabled, e.tags, e.publish_at,
+           e.waitlist_enabled, e.transfers_enabled, e.tags, e.lineup, e.publish_at,
            o.name as organiser_name, o.slug as organiser_slug, o.logo_url as organiser_logo, o.bio as organiser_bio, o.status as organiser_status
     from events e join organisers o on o.id = e.organiser_id
     ${inventoryJoin}

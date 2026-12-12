@@ -44,14 +44,16 @@ type T = { name: string; price: number; qty: number; kind?: string; desc?: strin
 type E = {
   slug: string; title: string; summary: string; cat: string; org: number; days: number; hour: number; hours: number;
   loc: { type: string; name?: string; address?: string; city: string; country?: string; lat?: number; lng?: number; note?: string; online?: string };
-  tickets: T[]; featured?: number; age?: number; capacity?: number; tz?: string; currency?: string;
+  tickets: T[]; featured?: number; tags?: string[]; lineup?: { name: string; role: string; time?: string }[]; age?: number; capacity?: number; tz?: string; currency?: string;
 };
 
 const events: E[] = [
-  { slug: "rooftop-sessions", title: "Rooftop Sessions", summary: "Sunset beats, skyline views and a curated lineup of local and international DJs.", cat: "music", org: 0, days: 2, hour: 17, hours: 5, featured: 1, age: 18,
+  { slug: "rooftop-sessions", title: "Rooftop Sessions", summary: "Sunset beats, skyline views and a specially curated lineup of local and international DJs.", cat: "music", org: 0, days: 2, hour: 18, hours: 5, featured: 1, age: 18, tags: ["Nightlife"],
+    lineup: [{ name: "Róisín Vale", role: "Headliner", time: "21:30" }, { name: "Kofi & Mara", role: "B2B set", time: "20:00" }, { name: "Late Tram", role: "Warm-up", time: "18:00" }],
     loc: { type: "venue", name: "The Dean Rooftop", address: "33 Harcourt St", city: "Dublin", lat: 53.3348, lng: -6.2635 },
     tickets: [{ name: "Early Bird", price: 1500, qty: 60, kind: "early_bird", desc: "Limited release", sold: 60 }, { name: "General Admission", price: 2000, qty: 180, desc: "Entry to the event", sold: 121 }, { name: "VIP", price: 3500, qty: 40, kind: "vip", desc: "Fast track entry, private bar and rooftop area", sold: 18 }] },
-  { slug: "house-nights", title: "House Nights", summary: "Deep, soulful house in an intimate basement room until late.", cat: "nightlife", org: 0, days: 2, hour: 21, hours: 5, featured: 3, age: 18,
+  { slug: "house-nights", title: "House Nights", summary: "Deep, soulful house in an intimate basement room until late.", cat: "nightlife", org: 0, days: 2, hour: 22, hours: 5, featured: 3, age: 18, tags: ["Music"],
+    lineup: [{ name: "Deep Harbour", role: "Resident", time: "22:00" }, { name: "Saoirse K", role: "Guest", time: "00:30" }],
     loc: { type: "venue", name: "Index", address: "Dame Lane", city: "Dublin", lat: 53.3441, lng: -6.2643 }, tickets: [{ name: "General Admission", price: 1800, qty: 250, sold: 140 }] },
   { slug: "the-vinyl-market", title: "The Vinyl Market", summary: "Thirty crate-diggers, rare pressings and coffee from 11am.", cat: "arts-culture", org: 1, days: 2, hour: 10, hours: 6, featured: 2,
     loc: { type: "venue", name: "The Chocolate Factory", address: "26 Kings Inn St", city: "Dublin", lat: 53.3523, lng: -6.2694 }, tickets: [{ name: "Free entry", price: 0, qty: 800, kind: "free", sold: 312 }] },
@@ -149,13 +151,13 @@ async function main() {
     const img = `/demo/${art[e.slug] ?? e.slug}.svg`;
     const [ev] = await sql<{ id: string }[]>`
       insert into events (organiser_id, slug, title, summary, description, category_id, cover_image_url, status, published_at, starts_at, ends_at, timezone,
-        location_type, location_name, address_line, city, country, lat, lng, online_url, private_location_note, meeting_point_note,
+        location_type, location_name, address_line, city, country, lat, lng, online_url, private_location_note, meeting_point_note, tags, lineup,
         age_restriction, accessibility_info, policies, refund_policy, capacity, currency, is_featured, featured_rank)
       values (${orgIds[e.org]}, ${e.slug}, ${e.title}, ${e.summary},
         ${e.summary + "\n\nExpect a warm welcome, great sound and a crowd that's there for the right reasons. Doors open 30 minutes before start. Tickets are mobile-only: show the QR code on your phone at the door."},
         ${cats.get(e.cat) ?? null}, ${img}, 'published', now() - interval '3 days', ${start}, ${end}, ${e.tz ?? "Europe/Dublin"},
         ${e.loc.type}, ${e.loc.name ?? null}, ${e.loc.address ?? null}, ${e.loc.city}, ${e.loc.country ?? "IE"}, ${e.loc.lat ?? null}, ${e.loc.lng ?? null},
-        ${e.loc.online ?? null}, ${e.loc.type === "private" ? e.loc.note ?? null : null}, ${e.loc.type === "meeting_point" ? e.loc.note ?? null : null},
+        ${e.loc.online ?? null}, ${e.loc.type === "private" ? e.loc.note ?? null : null}, ${e.loc.type === "meeting_point" ? e.loc.note ?? null : null}, ${e.tags ?? []}, ${sql.json((e.lineup ?? []) as never)},
         ${e.age ?? null}, ${"Step-free access to the main area. Accessible toilet available. Contact the organiser for specific needs."},
         ${"Tickets are non-transferable except through Evently. Re-entry is not permitted."}, 'until_7_days', ${e.capacity ?? null},
         ${e.currency ?? "EUR"}, ${e.featured != null}, ${e.featured ?? null})
@@ -181,7 +183,7 @@ async function main() {
           insert into bookings (reference, event_id, organiser_id, user_id, email, full_name, status, currency, subtotal_cents, discount_cents, platform_fee_cents,
             platform_fee_tax_cents, customer_fee_cents, total_cents, organiser_net_cents, platform_net_cents, processing_fee_estimate_cents, processing_fee_actual_cents,
             fee_version_id, fee_snapshot, idempotency_key, confirmed_at, created_at)
-          values (${"EV-" + code(4) + "-" + code(4)}, ${ev.id}, ${orgIds[e.org]}, ${buyer}, ${email}, ${buyer ? "Sam Murphy" : "Guest " + n}, 'pending', ${e.currency ?? "EUR"},
+          values (${"EVT-" + String(Math.floor(Math.random() * 10000)).padStart(4, "0") + "-" + String(Math.floor(Math.random() * 10000)).padStart(4, "0")}, ${ev.id}, ${orgIds[e.org]}, ${buyer}, ${email}, ${buyer ? "Sam Murphy" : "Guest " + n}, 'pending', ${e.currency ?? "EUR"},
             ${fees.subtotalCents}, 0, ${fees.commissionCents}, ${fees.commissionTaxCents}, ${fees.customerFeeCents}, ${fees.totalCents}, ${fees.organiserNetCents},
             ${fees.platformNetCents}, ${fees.processingEstimateCents}, ${fees.processingEstimateCents}, ${rule.feeVersionId}, ${sql.json(fees as never)}, ${"demo-" + code(12)}, ${created}, ${created})
           returning id`;

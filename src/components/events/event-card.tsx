@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
 import type { EventCardData } from "@/lib/queries/events";
-import { formatEventDate, money } from "@/lib/format";
+import { formatEventDate, money, shortDay } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui/card";
 import { SaveButton } from "./save-button";
@@ -25,50 +24,47 @@ export function placeLabel(e: Pick<EventCardData, "location_type" | "location_na
   return [e.location_name, e.city].filter(Boolean).join(", ");
 }
 
-/** Poster card for carousels and grids. */
+/** Card for carousels and grids: image on top, details below (as in the Evently collage). */
 export function EventCard({ event: e, saved, className, priority }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean }) {
   const avail = availability(e);
   return (
-    <Link href={`/event/${e.slug}`} className={cn("group flex flex-col gap-3", className)}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-raised">
+    <Link href={`/event/${e.slug}`} className={cn("group flex flex-col overflow-hidden rounded-card bg-surface shadow-card", className)}>
+      <div className="relative aspect-[7/5] overflow-hidden bg-raised">
         {e.cover_image_url ? (
-          <Image src={e.cover_image_url} alt="" fill sizes="(max-width: 768px) 70vw, 300px" priority={priority} className="object-cover transition duration-500 group-hover:scale-[1.03]" unoptimized={e.cover_image_url.endsWith(".svg")} />
+          <Image src={e.cover_image_url} alt="" fill sizes="(max-width: 768px) 70vw, 320px" priority={priority} className="object-cover transition duration-500 group-hover:scale-[1.03]" unoptimized={e.cover_image_url.endsWith(".svg")} />
         ) : null}
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
-        <div className="absolute top-3 left-3 flex gap-1.5">
-          {e.category_name ? <Badge className="bg-ink/60 text-fg backdrop-blur-md">{e.category_name}</Badge> : null}
-          {avail ? <Badge tone={avail.tone} className="backdrop-blur-md">{avail.label}</Badge> : null}
-        </div>
-        {saved !== undefined ? <SaveButton eventId={e.id} saved={saved} size="sm" className="absolute top-3 right-3" /> : null}
-        <div className="absolute inset-x-3 bottom-3 text-sm font-semibold text-accent">{priceLabel(e)}</div>
+        {avail ? <Badge tone={avail.tone} className="absolute top-3 left-3 backdrop-blur-md">{avail.label}</Badge> : null}
       </div>
-      <div className="flex flex-col gap-1 px-0.5">
-        <h3 className="line-clamp-2 text-[17px] leading-snug font-semibold tracking-tight">{e.title}</h3>
-        <p className="text-sm text-muted">{formatEventDate(e.starts_at, e.timezone)}</p>
-        <p className="flex items-center gap-1 truncate text-sm text-faint"><MapPin className="size-3.5 shrink-0" />{placeLabel(e)}</p>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <h3 className="line-clamp-1 text-[16px] font-semibold tracking-tight">{e.title}</h3>
+        <p className="truncate text-sm text-muted">{shortDay(e.starts_at, e.timezone)} · {e.location_type === "online" ? "Online" : e.city}</p>
+        <div className="mt-1 flex items-center justify-between">
+          <span className="text-[15px] font-semibold">{priceLabel(e)}</span>
+          {saved !== undefined ? <SaveButton eventId={e.id} saved={saved} size="sm" className="bg-transparent backdrop-blur-none" /> : null}
+        </div>
       </div>
     </Link>
   );
 }
 
-/** Compact row for search results and lists. */
+/** Row for search results and lists (thumbnail, details, lime price, heart). */
 export function EventRow({ event: e, saved }: { event: EventCardData; saved?: boolean }) {
   const avail = availability(e);
   return (
-    <Link href={`/event/${e.slug}`} className="group flex gap-4 rounded-2xl p-2 -mx-2 transition hover:bg-surface">
-      <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-raised sm:size-28">
-        {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill sizes="112px" className="object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
+    <Link href={`/event/${e.slug}`} className="group flex gap-4 border-b border-white/5 py-3.5 last:border-0">
+      <div className="relative size-[88px] shrink-0 overflow-hidden rounded-2xl bg-raised">
+        {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill sizes="88px" className="object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <h3 className="line-clamp-2 font-semibold leading-snug tracking-tight">{e.title}</h3>
         <p className="text-sm text-muted">{formatEventDate(e.starts_at, e.timezone)}</p>
-        <p className="truncate text-sm text-faint">{placeLabel(e)}</p>
-        <div className="mt-auto flex items-center gap-2">
-          <span className="text-sm font-semibold text-accent">{priceLabel(e)}</span>
+        <p className="truncate text-sm text-muted">{placeLabel(e)}</p>
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-accent">{priceLabel(e)}</span>
           {avail ? <Badge tone={avail.tone}>{avail.label}</Badge> : null}
         </div>
       </div>
-      {saved !== undefined ? <SaveButton eventId={e.id} saved={saved} size="sm" className="mt-1 bg-raised" /> : null}
+      {saved !== undefined ? <SaveButton eventId={e.id} saved={saved} size="sm" className="bg-transparent backdrop-blur-none" /> : null}
     </Link>
   );
 }

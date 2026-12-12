@@ -36,7 +36,7 @@ create policy organisers_public_read on organisers for select using (status = 'a
 
 -- Events: published (or member/admin). Online links and private-location notes are
 -- not granted to anon/authenticated at all; the server reveals them to ticket holders.
-grant select (id, organiser_id, slug, title, summary, description, category_id, tags, cover_image_url, status,
+grant select (id, organiser_id, slug, title, summary, description, category_id, tags, lineup, cover_image_url, status,
   starts_at, ends_at, timezone, location_type, venue_id, location_name, address_line, city, postcode, country,
   lat, lng, meeting_point_note, age_restriction, accessibility_info, policies, refund_policy, capacity, seating_mode,
   currency, is_featured, featured_rank, waitlist_enabled, created_at, published_at)

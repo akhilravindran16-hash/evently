@@ -1,9 +1,19 @@
+/** "Sat 14 Jun" in the event's time zone. */
+export function shortDay(d: Date | string, tz = "Europe/Dublin") {
+  const parts = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: tz }).formatToParts(new Date(d));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("weekday")} ${get("day")} ${get("month")}`;
+}
+export function clock(d: Date | string, tz = "Europe/Dublin") {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).format(new Date(d));
+}
+/** "Sat 14 Jun · 18:00" */
 export function formatEventDate(d: Date | string, tz = "Europe/Dublin", opts: { withTime?: boolean } = { withTime: true }) {
-  const date = new Date(d);
-  const day = new Intl.DateTimeFormat("en-IE", { weekday: "short", day: "numeric", month: "short", timeZone: tz }).format(date);
-  if (!opts.withTime) return day;
-  const time = new Intl.DateTimeFormat("en-IE", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).format(date);
-  return `${day} · ${time}`;
+  return opts.withTime === false ? shortDay(d, tz) : `${shortDay(d, tz)} · ${clock(d, tz)}`;
+}
+/** "Sat 14 Jun, 18:00 – 23:00" */
+export function formatEventRange(start: Date | string, end: Date | string, tz = "Europe/Dublin") {
+  return `${shortDay(start, tz)}, ${clock(start, tz)} – ${clock(end, tz)}`;
 }
 export function formatTimeRange(start: Date | string, end: Date | string, tz = "Europe/Dublin") {
   const f = new Intl.DateTimeFormat("en-IE", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz });
@@ -18,4 +28,7 @@ export function slugify(s: string) {
 export function money(cents: number, currency = "EUR") {
   if (cents === 0) return "Free";
   return new Intl.NumberFormat("en-IE", { style: "currency", currency, minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
+}
+export function moneyExact(cents: number, currency = "EUR") {
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(cents / 100);
 }
