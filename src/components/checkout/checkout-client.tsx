@@ -11,7 +11,7 @@ import { Notice } from "@/components/ui/states";
 interface Props {
   eventId: string;
   eventSlug: string;
-  items: { ticketTypeId: string; quantity: number; seatIds?: string[] }[];
+  items: { ticketTypeId: string; quantity: number; seatIds?: string[]; tableId?: string }[];
   promoCode: string | null;
   accessCode: string | null;
   totalCents: number;

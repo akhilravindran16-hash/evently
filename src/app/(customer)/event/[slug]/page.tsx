@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
-import { Accessibility, CalendarDays, ChevronDown, Clock, Globe, Lock, MapPin, ShieldCheck, Users } from "lucide-react";
+import { Accessibility, Armchair, CalendarDays, ChevronDown, ChevronRight, Globe, Lock, MapPin, ShieldCheck, Users } from "lucide-react";
 import { sql } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getViewer } from "@/lib/auth/session";
@@ -83,168 +83,185 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
     offers: types.map((t) => ({ "@type": "Offer", name: t.name, price: (t.price_cents / 100).toFixed(2), priceCurrency: t.currency, availability: t.remaining > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut", url })),
   };
 
+  const priceText = minPrice == null ? null : minPrice === 0 && types.every((t) => t.price_cents === 0) ? "Free" : `From ${money(minPrice, e.currency)}`;
   const cta = ended ? (
-    <LinkButton href="/" variant="secondary" size="lg" className="w-full">Event has ended</LinkButton>
-  ) : soldOut ? null : (
-    <LinkButton href={`/event/${e.slug}/tickets`} size="lg" className="w-full">{minPrice === 0 && types.every((t) => t.price_cents === 0) ? "Register for free" : "Book tickets"}</LinkButton>
+    <LinkButton href="/" variant="secondary" size="lg" className="w-full">This event has ended</LinkButton>
+  ) : soldOut ? null : types.length === 0 ? null : (
+    <LinkButton href={`/event/${e.slug}/tickets`} size="lg" className="w-full">
+      {e.seating_mode === "reserved" ? "Choose seats" : priceText === "Free" ? "Register for free" : "Book tickets"}
+    </LinkButton>
   );
+  const gallery = images.filter((img) => img.url !== e.cover_image_url);
+  const schedule = e.lineup.filter((a) => a.time).sort((x, y) => (x.time ?? "").localeCompare(y.time ?? ""));
+  const facts = [
+    { icon: CalendarDays, label: formatEventRange(e.starts_at, e.ends_at, e.timezone), title: `${formatLongDate(e.starts_at, e.timezone)} (${e.timezone})` },
+    { icon: e.location_type === "online" ? Globe : e.location_type === "private" && !exactShown ? Lock : MapPin, label: e.location_type === "venue" && e.city && !placeTitle.includes(e.city) ? `${placeTitle}, ${e.city}` : placeTitle },
+    ...(e.age_restriction ? [{ icon: Users, label: `${e.age_restriction}+ only` }] : []),
+    ...(e.seating_mode === "reserved" ? [{ icon: Armchair, label: "Reserved seating: pick your seats" }] : []),
+  ];
 
   return (
     <article className="relative">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="md:mx-auto md:grid md:max-w-7xl md:grid-cols-[1fr_380px] md:gap-12 md:px-10 md:pt-8">
-        <div className="flex flex-col">
-          {/* Cover */}
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-raised sm:aspect-[16/10] md:rounded-[2rem]">
-            {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill priority sizes="(max-width: 768px) 100vw, 860px" className="object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
-            <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-transparent to-ink md:to-transparent" />
-            <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[calc(var(--safe-top)+12px)] md:p-5">
-              <BackButton />
-              <div className="flex gap-2">
-                <ShareButton title={e.title} url={url} />
-                <SaveButton eventId={e.id} saved={saved.has(e.id)} />
-              </div>
-            </div>
+
+      {/* Immersive header: full-bleed photo with the essentials over it */}
+      <header className="relative isolate md:-mt-16">
+        <div className="relative isolate aspect-[4/5] w-full overflow-hidden bg-raised sm:aspect-[16/10] md:aspect-auto md:h-[min(78svh,720px)]">
+          {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill priority sizes="100vw" className="-z-10 object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/50 via-ink/10 to-ink md:bg-gradient-to-t md:from-ink md:via-ink/40 md:to-ink/40" />
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[calc(var(--safe-top)+12px)] md:hidden">
+            <BackButton />
+            <div className="flex gap-2"><ShareButton title={e.title} url={url} /><SaveButton eventId={e.id} saved={saved.has(e.id)} /></div>
           </div>
+        </div>
+        <div className="page relative -mt-32 flex flex-col gap-4 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:pb-14">
+          <div className="hidden items-center justify-between md:flex">
+            <BackButton className="bg-white/10" />
+            <div className="flex gap-2"><ShareButton title={e.title} url={url} /><SaveButton eventId={e.id} saved={saved.has(e.id)} /></div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 md:mt-6">
+            {e.category_name ? <Link href={`/search?category=${e.category_slug}`} className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 text-sm font-semibold text-accent-ink">{e.category_name}</Link> : null}
+            {e.tags.slice(0, 2).map((t) => <span key={t} className="inline-flex h-8 items-center rounded-full bg-white/10 px-3.5 text-sm font-medium backdrop-blur-md">{t}</span>)}
+            {avail ? <Badge tone={avail.tone} className="h-8 px-3.5 text-sm">{avail.label}</Badge> : null}
+            {isPreview ? <Badge tone="warning">Preview</Badge> : null}
+          </div>
+          <h1 className="max-w-4xl text-[2.4rem] leading-[1.02] font-bold tracking-[-0.04em] md:text-[4.25rem]">{e.title}</h1>
+          <div className="flex flex-col gap-2.5 text-[15px] md:flex-row md:flex-wrap md:items-center md:gap-x-7 md:text-[17px]">
+            {facts.slice(0, 2).map((f, i) => <span key={i} title={f.title} className="flex items-center gap-2.5 text-fg/90"><f.icon className="size-5 shrink-0 text-accent" />{f.label}</span>)}
+            {priceText ? <span className="text-lg font-semibold md:ml-auto md:text-2xl">{priceText}</span> : null}
+          </div>
+        </div>
+      </header>
 
-          <div className="-mt-24 relative flex flex-col gap-6 px-5 md:mt-8 md:px-0">
-            <div className="flex flex-wrap gap-2">
-              {e.category_name ? <span className="inline-flex h-8 items-center rounded-full border border-white/25 bg-raised px-3.5 text-sm font-medium">{e.category_name}</span> : null}
-              {e.tags.slice(0, 3).map((t) => <span key={t} className="inline-flex h-8 items-center rounded-full bg-raised px-3.5 text-sm font-medium">{t}</span>)}
-              {avail ? <Badge tone={avail.tone}>{avail.label}</Badge> : null}
-              {isPreview ? <Badge tone="warning">Preview</Badge> : null}
-            </div>
-            <h1 className="text-[2.25rem] leading-[1.05] font-bold tracking-[-0.035em] md:text-[3.5rem]">{e.title}</h1>
-
-            <ul className="flex flex-col gap-4 text-[15px]">
-              <li className="flex gap-3"><CalendarDays className="mt-0.5 size-5 shrink-0" /><span title={`${formatLongDate(e.starts_at, e.timezone)} (${e.timezone})`}>{formatEventRange(e.starts_at, e.ends_at, e.timezone)}</span></li>
-              <li className="flex gap-3">{e.location_type === "online" ? <Globe className="mt-0.5 size-5 shrink-0 " /> : e.location_type === "private" && !exactShown ? <Lock className="mt-0.5 size-5 shrink-0" /> : <MapPin className="mt-0.5 size-5 shrink-0" />}<span><span className="block">{e.location_type === "venue" && e.city && !placeTitle.includes(e.city) ? `${placeTitle}, ${e.city}` : placeTitle}</span>{placeSub && e.location_type !== "venue" ? <span className="text-sm text-muted">{placeSub}</span> : null}</span></li>
-              {e.age_restriction ? <li className="flex gap-3"><Users className="mt-0.5 size-5 shrink-0" /><span>{e.age_restriction}+</span></li> : null}
+      <div className="page grid gap-12 pt-10 md:grid-cols-[minmax(0,1fr)_380px] md:gap-16 md:pt-14">
+        <div className="flex min-w-0 flex-col gap-12">
+          <section className="flex flex-col gap-4" aria-labelledby="about">
+            <h2 id="about" className="text-title font-semibold md:text-[1.75rem]">About this event</h2>
+            <p className="text-[17px] leading-relaxed text-fg/90 md:text-lg">{e.summary}</p>
+            {e.description && e.description !== e.summary ? (
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
+                  <span className="group-open:hidden">Read more</span><span className="hidden group-open:inline">Show less</span><ChevronDown className="size-4 transition group-open:rotate-180" />
+                </summary>
+                <div className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">{e.description}</div>
+              </details>
+            ) : null}
+            <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+              {facts.map((f, i) => <li key={i} className="flex items-center gap-3 rounded-control border border-edge bg-surface px-4 py-3.5 text-[15px]"><f.icon className="size-5 shrink-0 text-accent" />{f.label}</li>)}
             </ul>
+          </section>
 
-            <section className="flex flex-col gap-3">
-              <p className="text-[17px] leading-relaxed text-fg/90">{e.summary}</p>
-              {e.description && e.description !== e.summary ? (
-                <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1.5 font-semibold text-fg marker:hidden [&::-webkit-details-marker]:hidden">
-                    <span className="group-open:hidden">Read more</span><span className="hidden group-open:inline">Show less</span><ChevronDown className="size-4 transition group-open:rotate-180" />
-                  </summary>
-                  <div className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">{e.description}</div>
-                </details>
+          {/* Tickets on phones (desktop has the panel) */}
+          <section className="flex flex-col gap-4 md:hidden" aria-labelledby="tickets-m">
+            <h2 id="tickets-m" className="text-title font-semibold">Tickets</h2>
+            <TicketList types={types} />
+          </section>
+
+          {e.lineup.length > 0 ? (
+            <section className="flex flex-col gap-4" aria-labelledby="lineup">
+              <h2 id="lineup" className="text-title font-semibold md:text-[1.75rem]">Lineup</h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {e.lineup.map((a, i) => (
+                  <div key={`${a.name}-${i}`} className="relative aspect-[4/3] overflow-hidden rounded-media bg-raised ring-1 ring-edge">
+                    {a.image_url ? <Image src={a.image_url} alt={a.name} fill sizes="(max-width: 768px) 50vw, 260px" className="object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-4xl font-bold text-accent">{a.name.slice(0, 1)}</span>}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pt-8 pb-2.5">
+                      <span className="block truncate font-semibold">{a.name}</span>
+                      {a.role ? <span className="block truncate text-xs text-fg/70">{a.role}</span> : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {schedule.length > 1 ? (
+                <ol className="flex flex-col divide-y divide-edge rounded-card border border-edge bg-surface" aria-label="Schedule">
+                  {schedule.map((a, i) => <li key={i} className="flex items-center gap-4 px-5 py-3.5"><span className="w-14 font-semibold text-accent tabular-nums">{a.time}</span><span className="font-medium">{a.name}</span><span className="ml-auto text-sm text-muted">{a.role}</span></li>)}
+                </ol>
               ) : null}
             </section>
+          ) : null}
 
-            {e.lineup.length > 0 ? (
-              <section className="flex flex-col gap-3">
-                <h2 className="text-title font-semibold">Lineup</h2>
-                <Carousel>
-                  {e.lineup.some((a) => a.image_url) ? e.lineup.map((a, i) => (
-                    <div key={`${a.name}-${i}`} className="relative aspect-[4/3] w-36 shrink-0 overflow-hidden rounded-xl bg-raised md:w-44">
-                      {a.image_url ? <Image src={a.image_url} alt={a.name} fill sizes="176px" className="object-cover" /> : null}
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2.5 pt-6 pb-2">
-                        <span className="block truncate text-sm font-semibold">{a.name}</span>
-                        <span className="block truncate text-xs text-fg/70">{[a.role, a.time].filter(Boolean).join(" · ")}</span>
-                      </div>
-                    </div>
-                  )) : e.lineup.map((a, i) => (
-                    <div key={`${a.name}-${i}`} className="flex w-56 items-center gap-3 rounded-2xl bg-surface p-3">
-                      <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-raised text-lg font-bold text-accent">
-                        {a.image_url ? <Image src={a.image_url} alt="" width={48} height={48} className="size-full object-cover" /> : a.name.slice(0, 1)}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">{a.name}</span>
-                        <span className="block truncate text-sm text-muted">{[a.role, a.time].filter(Boolean).join(" · ")}</span>
-                      </span>
-                    </div>
-                  ))}
-                </Carousel>
-              </section>
-            ) : null}
-
-            {images.length > 1 ? (
-              <section className="flex flex-col gap-3">
-                <h2 className="text-title font-semibold">Gallery</h2>
-                <Carousel>
-                  {images.map((img) => (
-                    <div key={img.id} className="relative aspect-[4/3] w-64 overflow-hidden rounded-2xl bg-raised md:w-72">
-                      <Image src={img.url} alt={img.alt} fill sizes="288px" className="object-cover" unoptimized={img.url.endsWith(".svg")} />
-                    </div>
-                  ))}
-                </Carousel>
-              </section>
-            ) : null}
-
-            {/* Tickets summary (mobile + desktop body) */}
-            <section className="flex flex-col gap-3 md:hidden">
-              <h2 className="text-title font-semibold">Tickets</h2>
-              <TicketList types={types} />
+          {gallery.length > 0 ? (
+            <section className="flex flex-col gap-4" aria-labelledby="gallery">
+              <h2 id="gallery" className="text-title font-semibold md:text-[1.75rem]">Gallery</h2>
+              <Carousel>
+                {gallery.map((img) => (
+                  <div key={img.id} className="relative aspect-[4/3] w-[78vw] max-w-96 overflow-hidden rounded-media bg-raised md:w-96">
+                    <Image src={img.url} alt={img.alt} fill sizes="384px" className="object-cover" unoptimized={img.url.endsWith(".svg")} />
+                  </div>
+                ))}
+              </Carousel>
             </section>
+          ) : null}
 
-            <Link href={`/o/${e.organiser_slug}`} className="flex items-center gap-4 rounded-card bg-surface p-4 transition hover:bg-raised">
-              <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-lg font-bold text-accent-ink">
-                {e.organiser_logo ? <Image src={e.organiser_logo} alt="" width={48} height={48} className="object-cover" /> : e.organiser_name.slice(0, 1)}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs text-muted">Organised by</span>
-                <span className="block font-semibold">{e.organiser_name}</span>
-                {e.organiser_bio ? <span className="line-clamp-1 text-sm text-muted">{e.organiser_bio}</span> : null}
-              </span>
-            </Link>
-
-            {hasLocation && exactShown ? (
-              <section className="flex flex-col gap-3">
-                <h2 className="text-title font-semibold">Location</h2>
-                <div className="h-56 overflow-hidden rounded-card">
-                  <LazyMap points={[{ id: e.id, lat: e.lat!, lng: e.lng!, title: placeTitle }]} className="h-full w-full" />
+          {e.location_type !== "online" ? (
+            <section className="flex flex-col gap-4" aria-labelledby="venue">
+              <h2 id="venue" className="text-title font-semibold md:text-[1.75rem]">Venue</h2>
+              <div className="overflow-hidden rounded-card border border-edge bg-surface">
+                {hasLocation && exactShown ? <div className="h-56 md:h-72"><LazyMap points={[{ id: e.id, lat: e.lat!, lng: e.lng!, title: placeTitle }]} className="h-full w-full" /></div> : null}
+                <div className="flex items-center justify-between gap-4 p-5">
+                  <div className="min-w-0"><p className="font-semibold">{placeTitle}</p>{placeSub ? <p className="text-sm text-muted">{placeSub}</p> : null}</div>
+                  {hasLocation && exactShown ? <a className="shrink-0 text-sm font-semibold text-accent" href={`https://www.openstreetmap.org/?mlat=${e.lat}&mlon=${e.lng}#map=17/${e.lat}/${e.lng}`} target="_blank" rel="noreferrer">Directions</a> : null}
                 </div>
-                <a className="text-sm font-medium text-accent" href={`https://www.openstreetmap.org/?mlat=${e.lat}&mlon=${e.lng}#map=17/${e.lat}/${e.lng}`} target="_blank" rel="noreferrer">Open in maps</a>
-              </section>
-            ) : null}
-
-            <section className="grid gap-3 md:grid-cols-2">
-              <Card className="flex gap-3">
-                <Accessibility className="size-5 shrink-0 text-accent" />
-                <div><h3 className="font-semibold">Accessibility</h3><p className="mt-1 text-sm text-muted">{e.accessibility_info || "Contact the organiser for accessibility information."}</p></div>
-              </Card>
-              <Card className="flex gap-3">
-                <ShieldCheck className="size-5 shrink-0 text-accent" />
-                <div><h3 className="font-semibold">Policies</h3><p className="mt-1 text-sm text-muted">{refundCopy[e.refund_policy]} {e.policies}</p></div>
-              </Card>
+              </div>
             </section>
+          ) : null}
 
-            {soldOut && !ended && e.waitlist_enabled ? <WaitlistForm eventId={e.id} email={viewer?.email} /> : null}
-          </div>
+          <section className="flex flex-col gap-4" aria-labelledby="know">
+            <h2 id="know" className="text-title font-semibold md:text-[1.75rem]">Good to know</h2>
+            <div className="grid gap-3 md:grid-cols-2">
+              <Card className="flex gap-3"><Accessibility className="size-5 shrink-0 text-accent" /><div><h3 className="font-semibold">Accessibility</h3><p className="mt-1 text-sm leading-relaxed text-muted">{e.accessibility_info || "Contact the organiser for accessibility information."}</p></div></Card>
+              <Card className="flex gap-3"><ShieldCheck className="size-5 shrink-0 text-accent" /><div><h3 className="font-semibold">Refunds and entry</h3><p className="mt-1 text-sm leading-relaxed text-muted">{refundCopy[e.refund_policy]} {e.policies}</p></div></Card>
+            </div>
+          </section>
+
+          <Link href={`/o/${e.organiser_slug}`} className="flex items-center gap-4 rounded-card border border-edge bg-surface p-5 transition hover:border-white/15">
+            <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-xl font-bold text-accent-ink">
+              {e.organiser_logo ? <Image src={e.organiser_logo} alt="" width={56} height={56} className="object-cover" /> : e.organiser_name.slice(0, 1)}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="eyebrow block">Organiser</span>
+              <span className="mt-1 block text-lg font-semibold">{e.organiser_name}</span>
+              {e.organiser_bio ? <span className="line-clamp-1 text-sm text-muted">{e.organiser_bio}</span> : null}
+            </span>
+            <ChevronRight className="size-5 text-muted" />
+          </Link>
+
+          {soldOut && !ended && e.waitlist_enabled ? <WaitlistForm eventId={e.id} email={viewer?.email} /> : null}
         </div>
 
         {/* Desktop booking panel */}
-        <aside className="hidden md:block">
-          <div className="sticky top-24 flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card">
+        <aside className="hidden md:block" aria-label="Tickets">
+          <div className="sticky top-24 flex flex-col gap-5 rounded-card border border-edge bg-surface p-6 shadow-float">
             <div className="flex items-baseline justify-between">
-              <span className="text-sm text-muted">{minPrice === 0 ? "Price" : "From"}</span>
-              <span className="text-2xl font-semibold">{minPrice == null ? "—" : money(minPrice, e.currency)}</span>
+              <span className="eyebrow">Tickets</span>
+              <span className="text-2xl font-semibold">{priceText ?? "—"}</span>
             </div>
             <TicketList types={types} compact />
             {cta}
-            {soldOut && !ended ? <p className="text-center text-sm text-muted">Sold out. {e.waitlist_enabled ? "Join the waitlist below." : ""}</p> : null}
-            <p className="flex items-center justify-center gap-1.5 text-xs text-faint"><Clock className="size-3.5" /> All fees shown before you pay</p>
+            {soldOut && !ended ? <p className="text-center text-sm text-muted">Sold out. {e.waitlist_enabled ? "Join the waitlist." : ""}</p> : null}
+            <p className="flex items-center justify-center gap-1.5 text-xs text-faint"><ShieldCheck className="size-3.5" /> Final price, including fees, shown before you pay</p>
           </div>
         </aside>
       </div>
 
       {related.length > 0 ? (
-        <section className="mx-auto mt-12 flex max-w-7xl flex-col gap-4 px-5 md:px-10">
-          <h2 className="text-title font-semibold">You might also like</h2>
+        <section className="page mt-20 flex flex-col gap-5">
+          <h2 className="text-title font-semibold md:text-[1.75rem]">You might also like</h2>
           <Carousel>
-            {related.map((r) => <EventCard key={r.id} event={r} saved={saved.has(r.id)} className="w-[58vw] max-w-64 md:w-64" />)}
+            {related.map((r) => <EventCard key={r.id} event={r} saved={saved.has(r.id)} className="w-[64vw] max-w-72 md:w-72" />)}
           </Carousel>
         </section>
       ) : null}
 
-      {/* Mobile sticky booking button */}
+      {/* Mobile sticky booking bar */}
       {cta ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-ink via-ink/90 to-transparent px-5 pt-6 pb-safe md:hidden">{cta}</div>
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-edge bg-ink/90 px-5 pt-3 pb-safe backdrop-blur-xl md:hidden">
+          <div className="flex items-center gap-4">
+            {priceText ? <div className="shrink-0"><span className="block text-xs text-muted">{priceText === "Free" ? "Price" : "Tickets"}</span><span className="block text-lg font-semibold">{priceText}</span></div> : null}
+            <div className="flex-1">{cta}</div>
+          </div>
+        </div>
       ) : null}
-      <div className="h-24 md:hidden" />
+      <div className="h-28 md:hidden" />
     </article>
   );
 }
@@ -258,7 +275,7 @@ function TicketList({ types, compact }: { types: Awaited<ReturnType<typeof getTi
         const notYet = t.sales_start && new Date(t.sales_start) > now;
         const over = t.sales_end && new Date(t.sales_end) <= now;
         return (
-          <li key={t.id} className={compact ? "flex items-center justify-between gap-3 border-b border-white/5 py-2 last:border-0" : "flex items-center justify-between gap-3 rounded-2xl bg-surface p-4"}>
+          <li key={t.id} className={compact ? "flex items-center justify-between gap-3 border-b border-edge py-3 last:border-0" : "flex items-center justify-between gap-3 rounded-control border border-edge bg-surface p-4"}>
             <span className="min-w-0">
               <span className="block font-medium">{t.name}</span>
               <span className="block text-sm text-muted">

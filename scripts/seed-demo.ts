@@ -12,6 +12,7 @@ import postgres from "postgres";
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { calculateFees, perTicketNetPrices, type FeeRule } from "../src/lib/fees/engine";
+import { generate, type LayoutSpec, type SectionSpec } from "../src/lib/seating/layout";
 
 const contentOnly = process.argv.includes("--content-only");
 const isProd = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
@@ -66,7 +67,10 @@ type E = {
   loc: { type: string; name?: string; address?: string; city: string; country?: string; lat?: number; lng?: number; note?: string; online?: string };
   tickets: T[]; featured?: number; tags?: string[]; lineup?: { name: string; role: string; time?: string; image_url?: string }[]; age?: number; capacity?: number; tz?: string; currency?: string;
   img: string; gallery?: string[]; seating?: Seating; description?: string;
+  /** A builder layout; each section's tier is the index of its ticket in `tickets`. */
+  map?: IndexedSection[];
 };
+type IndexedSection = SectionSpec extends infer S ? (S extends SectionSpec ? Omit<S, "tier"> & { tier: number } : never) : never;
 
 // Free photos from Unsplash (Unsplash License). Credits: docs/photo-credits.md
 const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
@@ -101,6 +105,17 @@ const events: E[] = [
     img: P.curtain, gallery: [P.redSeats], seating: { kind: "hall" },
     loc: { type: "venue", name: "Liffey Playhouse", address: "12 Essex Quay", city: "Dublin", lat: 53.3449, lng: -6.2688 },
     tickets: [{ name: "Free seat", price: 0, qty: 0, kind: "free", desc: "Reserved seat, one per person", max: 6 }] },
+  { slug: "velvet-cabaret-club", title: "Velvet Cabaret Club", summary: "Burlesque, swing and sharp-tongued compères in a candlelit ballroom. Book a VIP table, a circle seat or a spot on the dance floor.", cat: "live-shows", org: 1, days: 13, hour: 20, hours: 3, featured: 6, age: 18,
+    img: P.curtainGold, gallery: [P.stageGold, P.dance, P.redSeats],
+    lineup: [{ name: "Madame Moirin", role: "Compère", time: "20:15", image_url: u(P.neonPortrait, 400) }, { name: "The Velvet Swing Five", role: "House band", time: "20:30", image_url: u(P.trumpet, 400) }],
+    loc: { type: "venue", name: "Merchants' Hall Ballroom", address: "Wellington Quay", city: "Dublin", lat: 53.3456, lng: -6.2652 },
+    map: [
+      { key: "floor", name: "Dance floor", kind: "standing", tier: 2, capacity: 120 },
+      { key: "vip", name: "VIP tables", kind: "tables", tier: 0, tables: 8, seatsPerTable: 4 },
+      { key: "circle", name: "Dress circle", kind: "seated", tier: 1, rows: 4, seatsPerRow: 14, growth: 1, startRow: "A", aisles: [7], curve: 0.5, accessible: ["A:1", "A:2", "A:14"], blocked: [] },
+    ],
+    tickets: [{ name: "VIP table seat", price: 6500, qty: 0, kind: "vip", desc: "Tables of 4, booked whole. Includes a bottle of prosecco per table." }, { name: "Dress circle", price: 3800, qty: 0, kind: "standard", desc: "Reserved seats overlooking the stage", max: 8 },
+      { name: "Dance floor", price: 2500, qty: 0, desc: "Standing, close to the stage", max: 10 }] },
   { slug: "house-nights", title: "House Nights", summary: "Deep, soulful house in an intimate basement room until late.", cat: "concerts", org: 0, days: 2, hour: 22, hours: 5, featured: 4, age: 18, tags: ["Music"],
     img: P.crowdRed, gallery: [P.techno, P.dancing],
     lineup: [{ name: "Deep Harbour", role: "Resident", time: "22:00" }, { name: "Saoirse K", role: "Guest", time: "00:30" }],
@@ -253,6 +268,8 @@ async function main() {
     const end = new Date(start.getTime() + e.hours * 3600000);
     const img = u(e.img);
     const seatPlan = e.seating ? layout(e.seating.kind) : null;
+    const mapSpec = e.map ? ({ version: 1, sections: e.map.map((m) => ({ ...m, tier: String(m.tier) })) } as LayoutSpec) : null;
+    const mapGen = mapSpec ? generate(mapSpec) : null;
     const [ev] = await sql<{ id: string }[]>`
       insert into events (organiser_id, slug, title, summary, description, category_id, cover_image_url, status, published_at, starts_at, ends_at, timezone,
         location_type, location_name, address_line, city, country, lat, lng, online_url, private_location_note, meeting_point_note, tags, lineup,
@@ -264,7 +281,7 @@ async function main() {
         ${e.loc.online ?? null}, ${e.loc.type === "private" ? e.loc.note ?? null : null}, ${e.loc.type === "meeting_point" ? e.loc.note ?? null : null}, ${e.tags ?? []}, ${sql.json((e.lineup ?? []) as never)},
         ${e.age ?? null}, ${"Step-free access to the main area. Accessible toilet available. Contact the organiser for specific needs."},
         ${"Tickets are non-transferable except through TIVIO.ie. Re-entry is not permitted."}, 'until_7_days', ${e.capacity ?? null},
-        ${e.currency ?? "EUR"}, ${e.featured != null}, ${e.featured ?? null}, ${seatPlan ? "reserved" : "general_admission"})
+        ${e.currency ?? "EUR"}, ${e.featured != null}, ${e.featured ?? null}, ${seatPlan ? "reserved" : mapSpec ? (e.map!.some((m) => m.kind === "standing") ? "mixed" : "reserved") : "general_admission"})
       returning id`;
     const sectionIds: string[] = [];
     for (const [i, name] of (seatPlan?.sections ?? []).entries()) {
@@ -279,11 +296,12 @@ async function main() {
                 ${t.admits ?? 1}, ${t.max ?? (t.admits ? 4 : 10)}, ${t.visibility ?? "public"}, ${t.code ?? null}, ${i}) returning id`;
       tierIds.push(tt.id);
       // Seated events: one ticket per sellable seat in the tier.
-      const total = seatPlan ? seatPlan.seats.filter((x) => x.tier === i && !x.blocked).length : t.qty;
+      const total = seatPlan ? seatPlan.seats.filter((x) => x.tier === i && !x.blocked).length
+        : mapGen ? mapGen.areas.filter((a) => a.tier === String(i)).reduce((n, a) => n + a.capacity, 0) : t.qty;
       await sql`insert into ticket_inventory (ticket_type_id, total, sold) values (${tt.id}, ${total}, 0)`;
       // Sample confirmed bookings (2 tickets each) up to the sold count, spread over the past 30 days.
       // Never in content-only mode (no fake sales or payments), and never on seated events.
-      let remaining = contentOnly || seatPlan ? 0 : t.sold ?? 0;
+      let remaining = contentOnly || seatPlan || mapGen ? 0 : t.sold ?? 0;
       let n = 0;
       while (remaining > 0) {
         const q = Math.min(remaining, t.admits ? 1 : 2);
@@ -325,6 +343,23 @@ async function main() {
       }));
       await sql`insert into seats ${sql(rows)}`;
       await sql`update events set capacity = ${seatPlan.seats.filter((x) => !x.blocked).length} where id = ${ev.id}`;
+    }
+    if (mapSpec && mapGen) {
+      // Same generator as the organiser's seat map builder, with tiers swapped for real ids.
+      const tier = (x: string | null) => (x == null ? null : tierIds[Number(x)]);
+      const secIds = new Map<string, string>();
+      for (const [i, s] of mapSpec.sections.entries()) {
+        const a = mapGen.areas.find((x) => x.section === s.key)!;
+        const [sec] = await sql<{ id: string }[]>`insert into seat_sections (event_id, name, kind, sort, ticket_type_id, capacity, x, y, w, h)
+          values (${ev.id}, ${s.name}, ${s.kind}, ${i}, ${tier(s.tier)}, ${a.capacity}, ${Math.round(a.x)}, ${Math.round(a.y)}, ${Math.round(a.w)}, ${Math.round(a.h)}) returning id`;
+        secIds.set(s.key, sec.id);
+      }
+      if (mapGen.seats.length) await sql`insert into seats ${sql(mapGen.seats.map((st) => ({ event_id: ev.id, section_id: secIds.get(st.section)!, ticket_type_id: tier(st.tier), row_label: st.row, seat_number: st.number, x: st.x, y: st.y, status: st.blocked ? "blocked" : "available", accessible: st.accessible })))}`;
+      if (mapGen.tables.length) await sql`insert into tables ${sql(mapGen.tables.map((t) => ({ event_id: ev.id, section_id: secIds.get(t.section)!, ticket_type_id: tier(t.tier), label: t.label, seats: t.seats, x: t.x, y: t.y })))}`;
+      const real = { version: 1, sections: mapSpec.sections.map((s) => ({ ...s, tier: tier(s.tier) })) };
+      await sql`update events set seating_layout = ${sql.json(real as never)}, capacity = ${mapGen.capacity} where id = ${ev.id}`;
+      // Table tiers sell whole tables.
+      for (const t of mapGen.tables) await sql`update ticket_types set max_per_order = greatest(max_per_order, ${t.seats}) where id = ${tier(t.tier)}`;
     }
     const pics = [e.img, ...(e.gallery ?? [])];
     for (const [i, id] of pics.entries()) {

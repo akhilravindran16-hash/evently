@@ -24,6 +24,7 @@ export interface EventRow {
   postcode: string | null; country: string; lat: number | null; lng: number | null; online_url: string | null; private_location_note: string | null;
   meeting_point_note: string | null; age_restriction: number | null; accessibility_info: string | null; policies: string | null; refund_policy: string;
   capacity: number | null; currency: string; waitlist_enabled: boolean; transfers_enabled: boolean;
+  seating_mode: "general_admission" | "reserved" | "tables" | "mixed"; seating_layout: import("@/lib/seating/layout").LayoutSpec | null;
 }
 
 /** Wall-clock date + time in a timezone to an absolute instant. */
@@ -136,6 +137,9 @@ export async function saveTickets(eventId: string, organiserId: string, userId: 
         await tx`insert into ticket_inventory (ticket_type_id, total) values (${n.id}, ${t.quantity})`;
       }
     }
+    // Tiers on a seat map sell exactly the seats, tables and standing space drawn for them.
+    const { syncMapInventory } = await import("./seating");
+    await syncMapInventory(tx, eventId);
     await audit(tx, { actorId: userId, action: "event.tickets_saved", entityType: "event", entityId: eventId, after: tickets.map((t) => ({ name: t.name, price: t.priceCents, qty: t.quantity })) });
   });
 }

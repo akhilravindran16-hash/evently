@@ -92,6 +92,10 @@ export async function refundTickets(opts: {
       refundable.forEach((t) => counts.set(t.ticket_type_id, (counts.get(t.ticket_type_id) ?? 0) + 1));
       for (const [tt, n] of counts) await tx`update ticket_inventory set sold = greatest(sold - ${n}, 0) where ticket_type_id = ${tt}`;
       await tx`update seats set status = 'available', held_by_booking = null where id in (select seat_id from tickets where id in ${tx(refundable.map((t) => t.id))} and seat_id is not null)`;
+      // A table goes back on sale once none of its seats has a valid ticket left.
+      await tx`update tables tb set status = 'available', held_by_booking = null
+               where tb.id in (select table_id from tickets where id in ${tx(refundable.map((t) => t.id))} and table_id is not null)
+                 and not exists (select 1 from tickets t where t.table_id = tb.id and t.status = 'valid')`;
     }
     if (plan.commissionReversalCents > 0 || plan.taxReversalCents > 0) {
       const [country] = await tx<{ country: string }[]>`select country from events where id = ${b.event_id}`;

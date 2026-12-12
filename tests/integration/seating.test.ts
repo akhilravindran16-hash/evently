@@ -38,7 +38,7 @@ describe("reserved seating", () => {
     const { eventId, ticketTypeIds, seats } = await seatedEvent();
     const r = await reserveBooking({ eventId, items: [{ ticketTypeId: ticketTypeIds[0], quantity: 2, seatIds: [seats[0], seats[1]] }], buyer: buyer(), userId: null, idempotencyKey: uniq() });
     expect(r.status).toBe("awaiting_payment");
-    expect((await getSeatMap(eventId)).seats.filter((s) => !s.available).map((s) => s.id).sort()).toEqual([seats[0], seats[1]].sort());
+    expect((await getSeatMap(eventId)).seats.filter((s) => s.state !== "available").map((s) => s.id).sort()).toEqual([seats[0], seats[1]].sort());
     await sql.begin((tx) => confirmBookingTx(tx, r.bookingId, { reason: "payment_verified" }));
     const tickets = await sql<{ seat_id: string }[]>`select seat_id from tickets where booking_id = ${r.bookingId}`;
     expect(tickets.map((t) => t.seat_id).sort()).toEqual([seats[0], seats[1]].sort());
@@ -58,7 +58,7 @@ describe("reserved seating", () => {
     const { eventId, ticketTypeIds, seats } = await seatedEvent();
     const r = await reserveBooking({ eventId, items: [{ ticketTypeId: ticketTypeIds[0], quantity: 1, seatIds: [seats[3]] }], buyer: buyer(), userId: null, idempotencyKey: uniq() });
     await sql`update bookings set expires_at = now() - interval '1 minute' where id = ${r.bookingId}`;
-    expect((await getSeatMap(eventId)).seats.find((s) => s.id === seats[3])?.available).toBe(true);
+    expect((await getSeatMap(eventId)).seats.find((s) => s.id === seats[3])?.state).toBe("available");
     // The next booking for that seat succeeds: expired holds are cleared first.
     const again = await reserveBooking({ eventId, items: [{ ticketTypeId: ticketTypeIds[0], quantity: 1, seatIds: [seats[3]] }], buyer: buyer(), userId: null, idempotencyKey: uniq() });
     expect(again.status).toBe("awaiting_payment");

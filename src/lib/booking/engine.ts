@@ -145,16 +145,28 @@ export async function reserveBooking(input: ReserveInput): Promise<ReserveResult
 
       const [{ id: bookingId }] = await tx<{ id: string }[]>`select gen_random_uuid() as id`;
 
-      // Reserved seating: every ticket needs its own seat, picked on the seat map.
-      if (ev.seating_mode === "reserved") {
+      // Seat maps. General admission never needs one. On reserved and mixed events a
+      // tier drawn as seats needs one seat per ticket, and a table tier books a whole
+      // table (one table per line, quantity = the table's seats). Standing tiers on a
+      // mixed event need neither.
+      if (ev.seating_mode !== "general_admission") {
+        const seatTiers = new Set((await tx<{ t: string }[]>`
+          select distinct coalesce(ticket_type_id::text, '*') as t from seats where event_id = ${ev.id}`).map((r) => r.t));
+        const tableTiers = new Set((await tx<{ t: string }[]>`
+          select distinct coalesce(ticket_type_id::text, '*') as t from tables where event_id = ${ev.id}`).map((r) => r.t));
         for (const item of items) {
-          if ((item.seatIds?.length ?? 0) !== item.quantity) throw new UserError("Pick your seats on the seat map first.", "seats_required");
+          if (tableTiers.has(item.ticketTypeId)) {
+            if (!item.tableId) throw new UserError("Pick a table on the seat map first.", "seats_required");
+          } else if (seatTiers.has(item.ticketTypeId) || (seatTiers.has("*") && ev.seating_mode === "reserved")) {
+            if ((item.seatIds?.length ?? 0) !== item.quantity) throw new UserError("Pick your seats on the seat map first.", "seats_required");
+          }
         }
         const all = items.flatMap((i) => i.seatIds ?? []);
         if (new Set(all).size !== all.length) throw new UserError("Each seat can only be picked once.");
+        const tbl = items.flatMap((i) => (i.tableId ? [i.tableId] : []));
+        if (new Set(tbl).size !== tbl.length) throw new UserError("Each table can only be picked once.");
       }
 
-      // Optional reserved seating and tables.
       for (const item of items) {
         if (item.seatIds?.length) {
           if (item.seatIds.length !== item.quantity) throw new UserError("Choose one seat per ticket.");
@@ -166,10 +178,13 @@ export async function reserveBooking(input: ReserveInput): Promise<ReserveResult
           if (held.length !== item.seatIds.length) throw new UserError("One of those seats was just taken. Please choose again.", "seat_taken", 409);
         }
         if (item.tableId) {
-          const held = await tx`
+          const held = await tx<{ seats: number }[]>`
             update tables set status = 'held', held_by_booking = ${bookingId}
-            where id = ${item.tableId} and event_id = ${ev.id} and status = 'available' returning id`;
+            where id = ${item.tableId} and event_id = ${ev.id} and status = 'available'
+              and (ticket_type_id is null or ticket_type_id = ${item.ticketTypeId})
+            returning seats`;
           if (held.length !== 1) throw new UserError("That table was just booked. Please choose another.", "table_taken", 409);
+          if (held[0].seats !== item.quantity) throw new UserError(`That table seats ${held[0].seats}. Tables are booked whole.`, "table_size");
         }
       }
 
@@ -309,14 +324,25 @@ export async function confirmBookingTx(tx: Tx, bookingId: string, ctx: { reason:
     await tx`update seats set status = 'sold' where held_by_booking = ${bookingId} and status = 'held'`;
     await tx`update tables set status = 'sold' where held_by_booking = ${bookingId} and status = 'held'`;
   } else if (b.status === "expired" || b.status === "cancelled" || b.status === "failed") {
-    // Payment arrived after the hold lapsed: take inventory again if it's still there.
+    // Payment arrived after the hold lapsed. Picked seats and tables were released
+    // when the hold expired and may now belong to someone else, so a seated booking
+    // can't be honoured: refund it. Otherwise take inventory again if it's still there,
+    // all or nothing.
+    const [placed] = await tx<{ n: number }[]>`
+      select ((select count(*) from booking_items where booking_id = ${bookingId} and table_id is not null)
+            + (select count(*) from seats s join booking_items bi on bi.ticket_type_id = s.ticket_type_id where bi.booking_id = ${bookingId})
+            + (select count(*) from events where id = ${b.event_id} and seating_mode = 'reserved'))::int as n`;
+    if (placed.n > 0) return "needs_refund";
+    const taken: { ticket_type_id: string; quantity: number }[] = [];
     for (const it of items) {
       const ok = await tx`update ticket_inventory set sold = sold + ${it.quantity}, updated_at = now()
                           where ticket_type_id = ${it.ticket_type_id} and sold + held + ${it.quantity} <= total returning 1`;
-      if (ok.length === 0) return "needs_refund";
+      if (ok.length === 0) {
+        for (const t of taken) await tx`update ticket_inventory set sold = sold - ${t.quantity}, updated_at = now() where ticket_type_id = ${t.ticket_type_id}`;
+        return "needs_refund";
+      }
+      taken.push(it);
     }
-    const seatsLost = await tx`select 1 from seats where held_by_booking = ${bookingId} and status <> 'held'`;
-    if (seatsLost.length) return "needs_refund";
   } else {
     return "not_confirmable";
   }

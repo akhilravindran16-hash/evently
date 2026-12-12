@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ExternalLink, X } from "lucide-react";
+import { Armchair, Check, ExternalLink, X } from "lucide-react";
 import { sql } from "@/lib/db";
 import { requireOrganiser } from "@/lib/auth/session";
 import { UserError } from "@/lib/errors";
@@ -51,7 +51,17 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
     const drafts: TicketDraft[] = tickets.map((t) => ({ id: t.id, name: t.name, description: t.description, kind: t.kind === "free" ? "general_admission" : t.kind, price: t.price_cents ? (t.price_cents / 100).toFixed(2) : "0",
       quantity: String(t.total), admits: String(t.admits), maxPerOrder: String(t.max_per_order), salesStart: toLocalInput(t.sales_start, e.timezone), salesEnd: toLocalInput(t.sales_end, e.timezone),
       visibility: t.visibility, accessCode: t.access_code ?? "", sold: t.sold + t.held }));
-    body = <TicketsStep id={id} back={back} initial={drafts} currency={e.currency} feeHint={hint} />;
+    body = (
+      <>
+        <Link href={`/organiser/events/${id}/seating`} className="mb-5 flex items-center gap-3 rounded-card border border-edge bg-raised/40 p-4 transition hover:border-white/25">
+          <Armchair className="size-5 text-accent" />
+          <span className="flex-1"><span className="block font-medium">Seating: {e.seating_mode === "general_admission" ? "general admission" : e.seating_mode === "mixed" ? "mixed seating and standing" : "reserved seating"}</span>
+            <span className="block text-sm text-muted">{e.seating_mode === "general_admission" ? "No seat map needed. Add one for reserved seats, tables or VIP sections." : "Quantities for tiers on the seat map follow the map."}</span></span>
+          <span className="text-sm text-accent">{e.seating_mode === "general_admission" ? "Add a seat map" : "Edit seat map"}</span>
+        </Link>
+        <TicketsStep id={id} back={back} initial={drafts} currency={e.currency} feeHint={hint} />
+      </>
+    );
   } else if (step === 6) {
     body = <SettingsStep id={id} back={back} e={e} />;
   } else {

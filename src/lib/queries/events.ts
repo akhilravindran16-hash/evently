@@ -264,24 +264,60 @@ export function dateWindow(kind: "today" | "tomorrow" | "weekend" | "week" | "mo
   }
 }
 
-export interface SeatMapSeat { id: string; row: string; number: number; x: number; y: number; tier: string | null; available: boolean; section: string }
-export interface SeatMap { sections: { id: string; name: string }[]; seats: SeatMapSeat[] }
+export type SeatState = "available" | "held" | "sold" | "blocked";
+export interface SeatMapSeat { id: string; row: string; number: number; x: number; y: number; tier: string | null; section: string; state: SeatState; accessible: boolean }
+export interface SeatMapTable { id: string; label: string; seats: number; x: number; y: number; tier: string | null; section: string | null; state: SeatState }
+export interface SeatMapSection { id: string; name: string; kind: string; tier: string | null; capacity: number | null; x: number | null; y: number | null; w: number | null; h: number | null }
+export interface SeatMap { sections: SeatMapSection[]; seats: SeatMapSeat[]; tables: SeatMapTable[] }
 
-/** Public seat map: positions, price tier and a plain available/unavailable flag (held seats whose hold has lapsed count as available). */
+// A hold whose checkout has lapsed counts as free: expire_reservations() will release it.
+const STATE = (alias: string) => sql.unsafe(`
+  case when ${alias}.status = 'held' and exists (select 1 from bookings b where b.id = ${alias}.held_by_booking
+         and b.status in ('pending', 'awaiting_payment') and b.expires_at < now()) then 'available'
+       else ${alias}.status::text end`);
+
+/** The seat map for an event, with each seat's and table's live state. */
 export async function getSeatMap(eventId: string): Promise<SeatMap> {
-  const [sections, seats] = await Promise.all([
-    sql<{ id: string; name: string }[]>`select id, name from seat_sections where event_id = ${eventId} order by sort, name`,
+  const [sections, seats, tables] = await Promise.all([
+    sql<SeatMapSection[]>`select id, name, kind, ticket_type_id as tier, capacity, x, y, w, h from seat_sections where event_id = ${eventId} order by sort, name`,
     sql<SeatMapSeat[]>`
       select s.id, s.row_label as row, s.seat_number as number, coalesce(s.x, 0) as x, coalesce(s.y, 0) as y, s.ticket_type_id as tier, s.section_id as section,
-             (s.status = 'available' or (s.status = 'held' and exists (
-               select 1 from bookings b where b.id = s.held_by_booking and b.status = 'awaiting_payment' and b.expires_at < now()))) as available
+             ${STATE("s")} as state, s.accessible
       from seats s where s.event_id = ${eventId}
       order by s.y, s.x`,
+    sql<SeatMapTable[]>`
+      select t.id, t.label, t.seats, coalesce(t.x, 0) as x, coalesce(t.y, 0) as y, t.ticket_type_id as tier, t.section_id as section, ${STATE("t")} as state
+      from tables t where t.event_id = ${eventId}
+      order by t.y, t.x`,
   ]);
-  return { sections, seats };
+  return { sections, seats, tables };
 }
 
-/** Seats picked on the map, with labels for checkout. Only seats of this event are returned. */
+/** Just the states, for live updates while someone is choosing. */
+export async function getSeatStates(eventId: string) {
+  const [seats, tables] = await Promise.all([
+    sql<{ id: string; state: SeatState }[]>`select s.id, ${STATE("s")} as state from seats s where s.event_id = ${eventId}`,
+    sql<{ id: string; state: SeatState }[]>`select t.id, ${STATE("t")} as state from tables t where t.event_id = ${eventId}`,
+  ]);
+  return { seats: Object.fromEntries(seats.map((r) => [r.id, r.state])), tables: Object.fromEntries(tables.map((r) => [r.id, r.state])) };
+}
+
+/** Ticket tiers chosen on the seat map (as seats or tables) rather than by quantity. */
+export async function getMapTiers(eventId: string) {
+  const rows = await sql<{ t: string }[]>`
+    select distinct ticket_type_id::text as t from seats where event_id = ${eventId} and ticket_type_id is not null
+    union select distinct ticket_type_id::text from tables where event_id = ${eventId} and ticket_type_id is not null`;
+  return new Set(rows.map((r) => r.t));
+}
+
+export async function getTablesByIds(eventId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  return sql<{ id: string; label: string; seats: number; tier: string | null; section: string | null }[]>`
+    select t.id, t.label, t.seats, t.ticket_type_id as tier, ss.name as section
+    from tables t left join seat_sections ss on ss.id = t.section_id
+    where t.event_id = ${eventId} and t.id in ${sql(ids)}`;
+}
+
 export async function getSeatsByIds(eventId: string, ids: string[]) {
   if (ids.length === 0) return [];
   return sql<{ id: string; row: string; number: number; tier: string | null; section: string }[]>`
