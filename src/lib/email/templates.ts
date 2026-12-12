@@ -14,7 +14,7 @@ function layout(title: string, body: string) {
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#151517;border-radius:20px;padding:32px">
 <tr><td style="font-size:22px;font-weight:700;letter-spacing:-0.02em">Evently</td></tr>
 <tr><td style="padding-top:24px"><h1 style="margin:0 0 12px;font-size:24px;letter-spacing:-0.02em">${esc(title)}</h1>${body}</td></tr>
-<tr><td style="padding-top:32px;color:#8A8A8F;font-size:12px">You received this email because of a booking on Evently. <a style="color:#8A8A8F" href="${env.appUrl}/settings">Email preferences</a></td></tr>
+<tr><td style="padding-top:32px;color:#8A8A8F;font-size:12px">You received this email because of a booking on Evently. <a style="color:#8A8A8F" href="${env.appUrl}/profile/settings">Email preferences</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -54,7 +54,7 @@ export async function sendRefundUpdate(bookingId: string, amountCents: number) {
   await sendEmail({ to: b.email, subject: `Refund for ${b.title}`, html, text: `Refund ${amount ?? ""} for ${b.reference}`, template: "refund_update", bookingId });
 }
 
-export async function sendSimple(to: string, subject: string, title: string, paragraphs: string[], cta?: { href: string; label: string }, template = "notice") {
+export async function sendSimple(to: string, subject: string, title: string, paragraphs: string[], cta?: { href: string; label: string }, template = "notice", bookingId?: string) {
   const html = layout(title, paragraphs.map((p) => `<p style="color:#C9C9CC;line-height:1.6">${esc(p)}</p>`).join("") + (cta ? button(cta.href, cta.label) : ""));
-  await sendEmail({ to, subject, html, text: [title, ...paragraphs, cta?.href ?? ""].join("\n\n"), template });
+  await sendEmail({ to, subject, html, text: [title, ...paragraphs, cta?.href ?? ""].join("\n\n"), template, bookingId });
 }
