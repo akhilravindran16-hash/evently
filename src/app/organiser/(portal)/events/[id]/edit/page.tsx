@@ -18,7 +18,9 @@ const toLocalInput = (d: Date | null, tz: string) => (d ? (({ date, time }) => `
 export default async function EditEventPage({ params, searchParams }: PageProps<"/organiser/events/[id]/edit">) {
   const { organiserId, role } = await requireOrganiser(["owner", "admin", "staff"]);
   const { id } = await params;
-  const step = Math.min(7, Math.max(1, Number((await searchParams).step) || 1));
+  const sp = await searchParams;
+  const step = Math.min(7, Math.max(1, Number(sp.step) || 1));
+  const wantsSeats = sp.reserved === "1";
   let e: EventRow;
   try { e = await ownedEvent(sql, id, organiserId); } catch (err) { if (err instanceof UserError) notFound(); throw err; }
   const back = `/organiser/events/${id}/edit?step=${step - 1}`;
@@ -53,7 +55,8 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
       visibility: t.visibility, accessCode: t.access_code ?? "", sold: t.sold + t.held }));
     body = (
       <>
-        <Link href={`/organiser/events/${id}/seating`} className="mb-5 flex items-center gap-3 rounded-card border border-edge bg-raised/40 p-4 transition hover:border-white/25">
+        {wantsSeats && e.seating_mode === "general_admission" ? <p className="mb-2 text-sm font-medium text-accent">You chose reserved seating: add your ticket prices, then draw the seat map.</p> : null}
+        <Link href={`/organiser/events/${id}/seating`} className={`mb-5 flex items-center gap-3 rounded-card border bg-raised/40 p-4 transition hover:border-white/25 ${wantsSeats && e.seating_mode === "general_admission" ? "border-accent/60" : "border-edge"}`}>
           <Armchair className="size-5 text-accent" />
           <span className="flex-1"><span className="block font-medium">Seating: {e.seating_mode === "general_admission" ? "general admission" : e.seating_mode === "mixed" ? "mixed seating and standing" : "reserved seating"}</span>
             <span className="block text-sm text-muted">{e.seating_mode === "general_admission" ? "No seat map needed. Add one for reserved seats, tables or VIP sections." : "Quantities for tiers on the seat map follow the map."}</span></span>

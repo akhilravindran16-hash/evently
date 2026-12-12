@@ -59,9 +59,9 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
 
   return (
     <div className="mx-auto max-w-5xl px-5 pt-[calc(var(--safe-top)+12px)] pb-16 md:pt-10">
-      <header className="mb-6 flex items-center gap-3">
-        <BackButton fallback={`/event/${event.slug}/tickets`} className="bg-raised" />
-        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Checkout</h1>
+      <header className="relative mb-5 flex h-11 items-center justify-center gap-3 md:mb-6 md:justify-start">
+        <BackButton fallback={`/event/${event.slug}/tickets`} className="absolute left-0 bg-transparent backdrop-blur-none md:static md:bg-raised" />
+        <h1 className="text-[22px] font-bold tracking-tight md:text-2xl">Checkout</h1>
         <ol className="ml-auto hidden items-center gap-2 text-sm md:flex" aria-label="Steps">
           {["Tickets", "Your details", "Payment"].map((step, i) => (
             <li key={step} className="flex items-center gap-2">
@@ -84,8 +84,8 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           viewer={viewer ? { email: viewer.email, fullName: viewer.fullName ?? "" } : null}
           stripeKey={env.stripe.publishableKey || null}
         />
-        <aside className="order-first flex flex-col gap-4 rounded-card border border-edge bg-surface p-5 md:sticky md:top-24 md:order-last">
-          <div className="flex gap-4">
+        <aside className="order-first flex flex-col gap-4 md:sticky md:top-24 md:order-last md:rounded-card md:border md:border-edge md:bg-surface md:p-5">
+          <div className="flex gap-4 rounded-card border border-edge bg-surface p-3 md:border-0 md:bg-transparent md:p-0">
             <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-raised">
               {event.cover_image_url ? <Image src={event.cover_image_url} alt="" fill sizes="80px" className="object-cover" unoptimized={event.cover_image_url.endsWith(".svg")} /> : null}
             </div>
@@ -95,9 +95,9 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
               <p className="truncate text-sm text-faint">{event.location_type === "online" ? "Online" : event.location_name ?? event.city}</p>
             </div>
           </div>
-          <dl className="flex flex-col gap-2 border-t border-white/5 pt-4 text-[15px]">
+          <dl className="flex flex-col gap-2.5 px-1 pt-1 text-[15px] md:border-t md:border-white/5 md:px-0 md:pt-4">
             {f.lines.map((l) => (
-              <div key={l.ticketTypeId} className="flex justify-between gap-3"><dt className="text-muted">{l.quantity} × {l.name}</dt><dd className="tabular-nums">{fmt(l.lineSubtotalCents, f.currency)}</dd></div>
+              <div key={l.ticketTypeId} className="flex justify-between gap-3"><dt className="text-fg/85">Tickets ({l.quantity} × {l.name})</dt><dd className="tabular-nums">{fmt(l.lineSubtotalCents, f.currency)}</dd></div>
             ))}
             {seatLabels.length || tableLabels.length ? (
               <div className="flex flex-col gap-1 rounded-2xl bg-raised p-3 text-sm">
@@ -107,12 +107,12 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
             ) : null}
             {f.discountCents > 0 ? <div className="flex justify-between text-accent"><dt>Promo {promo?.toUpperCase()}</dt><dd className="tabular-nums">−{fmt(f.discountCents, f.currency)}</dd></div> : null}
             {f.customerFeeCents > 0 ? (
-              <div className="flex justify-between gap-3"><dt className="text-muted">Booking fee{f.commissionTaxCents ? ` (incl. ${fmt(f.commissionTaxCents, f.currency)} VAT)` : ""}</dt><dd className="tabular-nums">{fmt(f.customerFeeCents, f.currency)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-fg/85">Booking fee{f.commissionTaxCents ? ` (incl. ${fmt(f.commissionTaxCents, f.currency)} VAT)` : ""}</dt><dd className="tabular-nums">{fmt(f.customerFeeCents, f.currency)}</dd></div>
             ) : null}
-            <div className="mt-2 flex justify-between border-t border-white/5 pt-3 text-lg font-semibold"><dt>Total</dt><dd className="tabular-nums">{f.totalCents === 0 ? "Free" : fmt(f.totalCents, f.currency)}</dd></div>
+            <div className="mt-2 flex justify-between border-t border-white/10 pt-3.5 text-lg font-semibold"><dt>Total</dt><dd className="tabular-nums">{f.totalCents === 0 ? "Free" : fmt(f.totalCents, f.currency)}</dd></div>
           </dl>
           {quote.promoError ? <p className="text-sm text-danger">{quote.promoError}</p> : null}
-          <p className="text-xs leading-relaxed text-faint">
+          <p className="hidden text-xs leading-relaxed text-faint md:block">
             {f.rule.bearer === "customer" && f.customerFeeCents > 0 ? "The booking fee covers secure payments, ticketing and support. " : "No booking fee on this order. "}
             Prices include any VAT payable on tickets. Tickets are held for you for 15 minutes once you continue.
           </p>

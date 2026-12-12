@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/card";
 import { formatEventDate } from "@/lib/format";
 import { ticketViewSelect, type TicketView } from "@/lib/tickets/access";
 import { BookingTicketCard } from "@/components/tickets/booking-ticket-card";
+import { BackButton } from "@/components/events/back-button";
 
 export const metadata: Metadata = { title: "My tickets" };
 
@@ -37,8 +38,12 @@ export default async function MyTicketsPage({ searchParams }: PageProps<"/my-tic
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-5 md:px-10">
-      <PageHeader title="My tickets" />
-      <LinkTabs className="p-1.5 [&>a]:h-11 [&>a[aria-current=page]]:bg-white" active={tab} tabs={[{ key: "upcoming", label: "Upcoming", href: "/my-tickets" }, { key: "past", label: "Past", href: "/my-tickets?tab=past" }]} />
+      <div className="hidden md:block"><PageHeader title="My tickets" /></div>
+      <header className="relative -mb-1 flex h-11 items-center justify-center pt-[var(--safe-top)] mt-3 md:hidden">
+        <BackButton className="absolute left-0 bg-transparent backdrop-blur-none" />
+        <h1 className="text-[22px] font-bold tracking-tight">My Tickets</h1>
+      </header>
+      <LinkTabs className="p-1 [&>a]:h-9 [&>a]:text-[14px] [&>a[aria-current=page]]:bg-white md:p-1.5 md:[&>a]:h-11" active={tab} tabs={[{ key: "upcoming", label: "Upcoming", href: "/my-tickets" }, { key: "past", label: "Past", href: "/my-tickets?tab=past" }]} />
       {tab === "upcoming" && rows.length > 0 ? <UpcomingCards bookingIds={rows.map((r) => r.booking_id)} userId={v.userId} email={v.email} /> : null}
       {tab === "upcoming" && rows.length > 0 ? null : rows.length === 0 ? (
         <EmptyState icon={<Ticket className="size-6" />} title={tab === "upcoming" ? "No upcoming tickets" : "No past events yet"} body={tab === "upcoming" ? "When you book, your tickets appear here, ready to scan." : "Events you've been to will show up here."} action={<LinkButton href="/">Discover events</LinkButton>} />

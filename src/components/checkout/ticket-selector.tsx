@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { money, moneyExact } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { SeatPicker, TIER_COLOURS, type PickerSeat, type PickerSection, type PickerState, type PickerTable } from "./seat-picker";
+import { SeatPicker, type PickerSeat, type PickerSection, type PickerState, type PickerTable } from "./seat-picker";
 
 interface T {
   id: string; name: string; description: string; kind: string; price_cents: number; currency: string; admits: number;
@@ -117,49 +117,30 @@ export function TicketSelector({ event, types, accessCode, canUseCode, seatMap }
     router.push(`/checkout?${p}`);
   };
 
+  // Tickets total here; the booking fee (if any) is shown beside it and itemised at checkout.
+  const ticketsCents = quote && !quote.error ? quote.subtotalCents - quote.discountCents : 0;
+  const extraCents = quote && !quote.error ? quote.totalCents - ticketsCents : 0;
+  const price = (
+    <div className="shrink-0 text-right">
+      <span className={cn("block text-[22px] font-semibold tabular-nums", loading && "opacity-50")}>{moneyExact(ticketsCents, event.currency)}</span>
+      {extraCents > 0 ? <span className="block text-[11px] text-muted">+ {moneyExact(extraCents, event.currency)} booking fee</span> : null}
+    </div>
+  );
+  const pickedNoun = tableIds.length && !seatIds.length ? "table" : "seat";
+  const picked = pickedNoun === "table" ? tableIds.length : seatIds.length + tableIds.length;
+  const pickedLabels = [
+    ...tableIds.map((id) => { const t = tableById.get(id); return t ? `Table ${t.label}` : ""; }),
+    ...seatIds.map((id) => { const st = seatById.get(id); return st ? `${st.row}${st.number}` : ""; }),
+  ].filter(Boolean).join(", ");
+
   return (
-    <div className="flex flex-1 flex-col gap-3 pb-40 md:pb-6">
+    <div className="flex flex-1 flex-col gap-3 pb-48 md:pb-6">
       {types.length === 0 ? <p className="rounded-card bg-surface p-5 text-muted">No tickets are available right now.</p> : null}
       {seatMap ? (
         <>
           <SeatPicker seats={mapSeats} tables={mapTables} sections={seatMap.sections} tiers={types} selected={seatIds} selectedTables={tableIds} max={maxSeats}
             onToggle={(id) => { setNotice(null); setSeatIds((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id])); }} onToggleTable={toggleTable} />
           {notice ? <p role="alert" className="rounded-card border border-danger/40 bg-danger/10 p-4 text-sm text-danger">{notice}</p> : null}
-          <div className="rounded-card border border-edge bg-surface p-5" aria-live="polite">
-            <p className="font-semibold">{mapTables.length && !mapSeats.length ? "Your table" : "Your selection"}</p>
-            {seatIds.length === 0 && tableIds.length === 0 ? <p className="mt-1 text-sm text-muted">Tap {mapSeats.length ? "seats" : ""}{mapSeats.length && mapTables.length ? " or " : ""}{mapTables.length ? "a table" : ""} on the map to pick. The colour shows the price.</p> : (
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {tableIds.map((id) => {
-                  const tb = tableById.get(id)!;
-                  const ti = types.findIndex((t) => t.id === tb.tier);
-                  const tt = types[ti];
-                  return (
-                    <li key={id}>
-                      <button onClick={() => toggleTable(id)} aria-label={`Remove table ${tb.label}`} className="flex items-center gap-2 rounded-full bg-raised py-1.5 pr-3 pl-2 text-sm">
-                        <span className="size-3 rounded-full" style={{ background: TIER_COLOURS[ti % TIER_COLOURS.length] }} />
-                        Table {tb.label} · {tb.seats} seats<span className="text-faint">{tt ? (tt.price_cents === 0 ? "Free" : moneyExact(tt.price_cents * tb.seats, tt.currency)) : ""}</span>
-                        <span aria-hidden className="text-faint">×</span>
-                      </button>
-                    </li>
-                  );
-                })}
-                {seatIds.map((id) => {
-                  const st = seatById.get(id)!;
-                  const ti = types.findIndex((t) => t.id === st.tier);
-                  return (
-                    <li key={id}>
-                      <button onClick={() => setSeatIds((s) => s.filter((x) => x !== id))} aria-label={`Remove row ${st.row} seat ${st.number}`}
-                        className="flex items-center gap-2 rounded-full bg-raised py-1.5 pr-3 pl-2 text-sm">
-                        <span className="size-3 rounded-full" style={{ background: TIER_COLOURS[ti % TIER_COLOURS.length] }} />
-                        Row {st.row} · Seat {st.number}<span className="text-faint">{types[ti] ? (types[ti].price_cents === 0 ? "Free" : moneyExact(types[ti].price_cents, types[ti].currency)) : ""}</span>
-                        <span aria-hidden className="text-faint">×</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
         </>
       ) : null}
       {seatMap && stepperTypes.length ? <p className="mt-3 font-semibold">{mapSeats.length || mapTables.length ? "Standing and other tickets" : "Tickets"}</p> : null}
@@ -171,11 +152,11 @@ export function TicketSelector({ event, types, accessCode, canUseCode, seatMap }
         const q = qty[t.id] ?? 0;
         const max = Math.min(t.max_per_order, t.remaining);
         return (
-          <div key={t.id} className={cn("flex items-center gap-4 rounded-card bg-surface p-5 ring-1 transition", q > 0 ? "ring-accent" : "ring-transparent", disabled && "opacity-55")}>
+          <div key={t.id} className={cn("flex items-center gap-4 rounded-card border-2 bg-surface px-4 py-4 transition", q > 0 ? "border-accent" : "border-edge", disabled && "opacity-55")}>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{t.name}</p>
-              <p className="text-lg font-semibold">{t.price_cents === 0 ? "Free" : moneyExact(t.price_cents, t.currency)}{t.admits > 1 ? <span className="ml-1 text-sm font-normal text-muted">· admits {t.admits}</span> : null}</p>
-              <p className="mt-1 text-sm text-muted">
+              <p className="text-[16px] font-semibold">{t.name}</p>
+              <p className="text-[17px] font-semibold">{t.price_cents === 0 ? "Free" : moneyExact(t.price_cents, t.currency)}{t.admits > 1 ? <span className="ml-1 text-sm font-normal text-muted">· admits {t.admits}</span> : null}</p>
+              <p className="mt-1 text-[13px] text-muted empty:hidden">
                 {soldOut ? "Sold out" : notYet ? `On sale ${new Date(t.sales_start!).toLocaleString("en-IE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ended ? "Sales ended" : t.description || (t.remaining <= 10 ? `Only ${t.remaining} left` : "")}
               </p>
             </div>
@@ -190,7 +171,7 @@ export function TicketSelector({ event, types, accessCode, canUseCode, seatMap }
         );
       })}
 
-      <button onClick={() => { setPromoDraft(promo); setSheet("promo"); }} className="flex items-center gap-3 rounded-card bg-surface px-5 py-4 text-left">
+      <button onClick={() => { setPromoDraft(promo); setSheet("promo"); }} className="mt-1 flex items-center gap-3 rounded-card px-1 py-3 text-left text-[15px] text-fg/85">
         <Tag className="size-5 text-muted" />
         <span className="flex-1">{promo ? <>Promo <span className="font-semibold">{promo.toUpperCase()}</span>{quote?.promoError ? <span className="block text-sm text-danger">{quote.promoError}</span> : quote?.discountCents ? <span className="block text-sm text-accent">−{money(quote.discountCents, event.currency)}</span> : null}</> : "Have a promo code?"}</span>
         <ChevronRight className="size-5 text-muted" />
@@ -203,18 +184,24 @@ export function TicketSelector({ event, types, accessCode, canUseCode, seatMap }
         </button>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-ink px-5 pb-safe md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0">
-        <div className="mx-auto max-w-xl border-t border-white/10 pt-5" />
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-ink px-5 pt-3 pb-safe md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0">
         <div className="mx-auto flex max-w-xl flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-muted">{count ? `Total (${count} ticket${count === 1 ? "" : "s"})` : "Total"}</span>
-            <span className={cn("text-2xl font-semibold tabular-nums", loading && "opacity-50")}>{quote && !quote.error ? moneyExact(quote.totalCents, event.currency) : moneyExact(0, event.currency)}</span>
-          </div>
-          {quote && !quote.error && quote.feeCents > 0 ? (
-            <p className="-mt-2 text-right text-xs text-muted">Includes {moneyExact(quote.feeCents, event.currency)} booking fee{quote.feeTaxCents ? ` (incl. ${moneyExact(quote.feeTaxCents, event.currency)} VAT)` : ""}</p>
-          ) : null}
+          {seatMap && (mapSeats.length || mapTables.length) ? (
+            <div className="flex items-center justify-between gap-4 rounded-card border border-edge bg-surface px-4 py-3" aria-live="polite">
+              <div className="min-w-0">
+                <p className="text-[15px] font-medium">{picked === 0 ? (mapSeats.length ? "Tap seats to choose" : "Tap a table to choose") : `${picked} ${picked === 1 ? pickedNoun : `${pickedNoun}s`} selected`}</p>
+                <p className="truncate text-[13px] text-muted">{pickedLabels || (notice ?? "Up to " + maxSeats + " per order")}</p>
+              </div>
+              {price}
+            </div>
+          ) : (
+            <div className="flex items-center justify-between border-t border-white/10 pt-4">
+              <span className="text-fg/85">{count ? `Total (${count} ticket${count === 1 ? "" : "s"})` : "Total"}</span>
+              {price}
+            </div>
+          )}
           {quote?.error ? <p className="text-sm text-danger">{quote.error}</p> : null}
-          <Button size="lg" disabled={count === 0 || loading || Boolean(quote?.error)} onClick={proceed}>Continue to checkout</Button>
+          <Button size="lg" disabled={count === 0 || loading || Boolean(quote?.error)} onClick={proceed}>{seatMap && (mapSeats.length || mapTables.length) ? "Continue" : "Continue to checkout"}</Button>
         </div>
       </div>
 

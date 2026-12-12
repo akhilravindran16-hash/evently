@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Bell, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, Bell, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { getViewer } from "@/lib/auth/session";
 import { countEvents, dateWindow, getCategories, getCities, listEvents, savedEventIds, type EventFilters } from "@/lib/queries/events";
 import { EventCard } from "@/components/events/event-card";
 import { Logo } from "@/components/site/logo";
+import { CityPicker } from "@/components/site/city-picker";
+import { Splash } from "@/components/site/splash";
+import { shortDay } from "@/lib/format";
 import { DiscoverFilters } from "@/components/search/discover-filters";
 import { SectionHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
@@ -13,7 +16,7 @@ import { LinkButton } from "@/components/ui/button";
 
 /** Licensed photography (Unsplash License), see docs/photo-credits.md. */
 const ux = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
-const HERO = "1533174072545-7a4b6ad7a6c3";
+const HERO = "1596807323443-a1528e2cd0ec";
 const PAGE_SIZE = 12;
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
 
@@ -26,7 +29,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
     getCities(),
     savedEventIds(viewer?.userId),
   ]);
-  const near = await listEvents({ city, limit: 8 });
+  const [[lead], near] = await Promise.all([listEvents({ featured: true, sort: "featured", limit: 1 }), listEvents({ city, limit: 8 })]);
   const cityNames = [...new Set([city, ...cities.map((c) => c.city).filter((c) => c !== "Online")])];
 
   // Discover all events: filters from the URL, paged.
@@ -47,27 +50,48 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="flex flex-col">
-      {/* Mobile app header */}
-      <div className="page flex items-center justify-between pt-[calc(var(--safe-top)+14px)] pb-3 md:hidden">
-        <Logo tagline size="sm" className="[&_img]:!h-[30px]" />
-        <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-11 items-center justify-center rounded-full bg-white/5"><Bell className="size-5" /></Link>
-      </div>
-
-      {/* Cinematic hero */}
-      <section className="relative isolate md:-mt-16">
-        <div className="relative mx-4 overflow-hidden rounded-card md:mx-0 md:rounded-none">
-          <Image src={ux(HERO, 2400)} alt="A crowd under stage lights and confetti at a concert" fill priority sizes="100vw" className="-z-10 object-cover object-[50%_35%]" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/20 md:bg-gradient-to-r md:from-ink/95 md:via-ink/60 md:to-ink/10" />
-          <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-48 bg-gradient-to-t from-ink to-transparent md:block" />
-          <div className="page flex min-h-[340px] flex-col justify-end gap-5 py-7 md:min-h-[min(560px,70svh)] md:justify-center md:gap-7 md:pt-28 md:pb-24">
-            <span className="eyebrow text-accent">Live in Ireland &amp; the UK</span>
-            <h1 className="max-w-[14ch] text-[2.6rem] leading-[0.98] font-bold tracking-[-0.045em] md:text-hero">Your next live moment starts here.</h1>
-            <p className="max-w-xl text-[15px] leading-relaxed text-fg/85 md:text-xl">Discover extraordinary concerts, festivals, theatre and live entertainment across Ireland and the UK.</p>
-          </div>
+      <Splash />
+      {/* Hero: matches the app home. Header, city, headline, search, Explore and the featured event. */}
+      <section className="relative isolate overflow-hidden md:-mt-16">
+        {/* Phones: the singer sits top-right behind the header, fading into the page; desktop: full bleed. */}
+        <div className="absolute top-0 right-0 -z-10 h-[400px] w-[82%] md:inset-0 md:h-auto md:w-auto">
+          <Image src={ux(HERO, 2000)} alt="A singer performing under purple stage lights" fill priority sizes="(max-width: 768px) 82vw, 100vw" className="object-cover object-[22%_10%] md:object-[70%_25%]" />
+          <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-ink to-transparent md:hidden" />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink to-transparent md:hidden" />
+        </div>
+        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-ink/90 via-ink/45 to-transparent md:block" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-2/3 bg-gradient-to-t from-ink via-ink/85 to-transparent md:block" />
+        <div className="page flex items-center justify-between pt-[calc(var(--safe-top)+14px)] md:hidden">
+          <Logo size="md" className="[&_img]:!h-[30px]" />
+          <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-10 items-center justify-center"><Bell className="size-6" /></Link>
+        </div>
+        <div className="page flex flex-col gap-4 pt-4 pb-6 md:gap-6 md:pt-32 md:pb-16">
+          <CityPicker city={city} cities={cityNames} className="h-8 self-start bg-black/45 px-3 text-[13px]" />
+          <h1 className="mt-12 max-w-[10ch] text-[2.2rem] leading-[1.02] font-bold tracking-[-0.035em] md:mt-6 md:text-hero">Indian Events in Ireland</h1>
+          <p className="max-w-[30ch] text-[15px] leading-snug text-fg/90 md:max-w-md md:text-xl">Concerts, dramas and cultural shows from leading Indian artists.</p>
+          <form action="/events" role="search" className="flex w-full max-w-xl flex-col gap-3 md:mt-2">
+            <label className="flex h-12 items-center gap-3 rounded-control bg-fg px-4 text-ink">
+              <Search className="size-5 text-ink" aria-hidden />
+              <input name="q" aria-label="Search artists, shows, events" placeholder="Search artists, shows, events..." className="h-full w-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#555]" />
+            </label>
+            <button className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-accent text-[16px] font-semibold text-accent-ink transition hover:brightness-105 active:scale-[.99]">
+              Explore events <ArrowRight className="size-5" />
+            </button>
+          </form>
+          {lead ? (
+            <Link href={`/event/${lead.slug}`} className="flex max-w-xl items-center gap-3 rounded-control bg-surface/90 p-2 pr-4 ring-1 ring-edge backdrop-blur transition hover:ring-white/25">
+              <span className="relative h-[70px] w-[120px] shrink-0 overflow-hidden rounded-[10px] bg-raised">{lead.cover_image_url ? <Image src={lead.cover_image_url} alt="" fill sizes="120px" className="object-cover" /> : null}</span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-accent">Featured</span>
+                <span className="line-clamp-2 block font-semibold leading-tight">{lead.title}</span>
+                <span className="block truncate text-[13px] text-muted">{shortDay(lead.starts_at, lead.timezone)} · {lead.city}</span>
+              </span>
+            </Link>
+          ) : null}
         </div>
       </section>
 
-      <div className="page flex flex-col gap-14 pt-10 md:gap-20 md:pt-6">
+      <div className="page flex flex-col gap-12 pt-8 md:gap-20 md:pt-10">
         {/* Coming up near you */}
         <section className="flex flex-col gap-5 md:gap-7" aria-label={`Coming up in ${city}`}>
           <SectionHeader eyebrow="Near you" title={`Coming up in ${city}`} action={<Link href={`/search?city=${encodeURIComponent(city)}`} className="flex items-center gap-1 text-sm font-medium text-fg/85 hover:text-accent">See all events <ChevronRight className="size-4" /></Link>} />

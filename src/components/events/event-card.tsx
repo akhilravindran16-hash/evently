@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { EventCardData } from "@/lib/queries/events";
-import { formatEventDate, money, shortDay } from "@/lib/format";
+import { clock, formatEventDate, money, shortDay } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui/card";
 import { SaveButton } from "./save-button";
@@ -81,25 +81,27 @@ export function FeatureCard({ event: e, saved, className, priority, size = "lg" 
   );
 }
 
-/** Row for search results and lists (thumbnail, details, lime price, heart). */
+/** Row for search results and lists (square thumbnail, details, lime price, heart top-right). */
 export function EventRow({ event: e, saved }: { event: EventCardData; saved?: boolean }) {
   const avail = availability(e);
   return (
-    <Link href={`/event/${e.slug}`} className="group flex gap-4 border-b border-white/5 py-3.5 last:border-0">
-      <div className="relative size-[88px] shrink-0 overflow-hidden rounded-2xl bg-raised">
-        {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill sizes="88px" className="object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
+    <article className="relative flex gap-3.5 border-b border-white/[0.07] py-3 last:border-0">
+      <div className="relative size-[80px] shrink-0 overflow-hidden rounded-xl bg-raised">
+        {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill sizes="80px" className="object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h3 className="line-clamp-2 font-semibold leading-snug tracking-tight">{e.title}</h3>
-        <p className="text-sm text-muted">{formatEventDate(e.starts_at, e.timezone)}</p>
-        <p className="truncate text-sm text-muted">{placeLabel(e)}</p>
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-accent">{priceLabel(e)}</span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight">
+          <Link href={`/event/${e.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">{e.title}</Link>
+        </h3>
+        <p className="text-[13px] text-muted">{shortDay(e.starts_at, e.timezone)} · {clock(e.starts_at, e.timezone)}</p>
+        <p className="truncate text-[13px] text-muted">{placeLabel(e)}</p>
+        <div className="mt-0.5 flex items-center gap-2">
+          <span className="text-[15px] font-semibold text-accent">{priceLabel(e)}</span>
           {avail ? <Badge tone={avail.tone}>{avail.label}</Badge> : null}
         </div>
       </div>
-      {saved !== undefined ? <SaveButton eventId={e.id} saved={saved} size="sm" className="bg-transparent backdrop-blur-none" /> : null}
-    </Link>
+      {saved !== undefined ? <SaveButton eventId={e.id} saved={saved} size="sm" className="relative z-10 -mt-1 -mr-2 bg-transparent backdrop-blur-none" /> : null}
+    </article>
   );
 }
 

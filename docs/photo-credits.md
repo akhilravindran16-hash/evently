@@ -24,3 +24,6 @@ Demo and brand photos are free photos from [Unsplash](https://unsplash.com), use
 | Leeside Lights | Aditya Chinchure | photo-1514525253161-7a46d19cd819 |
 | Galway Gig Night | ActionVance | photo-1540039155733-5bb30b53aa14 |
 | Other gallery shots | Nicolás Flor, Anthony Delanoix, foto DIAL, Jack, Yvette de Wit, Muneeb S, Vishnu R Nair, Nainoa Shizuru | see scripts/seed-demo.ts |
+| Home hero (phones and desktop) | Unsplash contributor | photo-1596807323443-a1528e2cd0ec |
+| Phone splash screen | Aleksandr Popov | photo-1516450360452-9312f5e86fc7 |
+| Indian events demo set (concert, drama, tribute, dance, festival) | Unsplash contributors | see `PHOTOS` in scripts/seed-demo.ts |

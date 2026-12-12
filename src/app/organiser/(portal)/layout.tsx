@@ -19,6 +19,14 @@ const nav: NavItem[] = [
   { href: "/organiser/settings", label: "Settings", icon: "settings" },
 ];
 
+// Phone bottom tabs, as in the app. Everything else is under the avatar menu.
+const tabs: NavItem[] = [
+  { href: "/organiser", label: "Overview", icon: "home", exact: true },
+  { href: "/organiser/events", label: "Events", icon: "events" },
+  { href: "/organiser/sales", label: "Sales", icon: "analytics" },
+  { href: "/organiser/settings", label: "Settings", icon: "settings" },
+];
+
 export default async function OrganiserLayout({ children }: LayoutProps<"/organiser">) {
   const { organiserId, role } = await requireOrganiser(["owner", "admin", "staff", "scanner"]);
   const [o] = await sql<{ status: string; status_reason: string | null; plan_code: string | null; unread: number }[]>`
@@ -36,7 +44,7 @@ export default async function OrganiserLayout({ children }: LayoutProps<"/organi
     <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-4 text-sm"><p className="font-semibold capitalize">{o.plan_code} plan</p><Link href="/organiser/settings?tab=plan" className="text-muted hover:text-fg">Manage plan</Link></div>
   );
   return (
-    <PortalShell role="Organiser" nav={items} footer={role === "scanner" ? null : footer}
+    <PortalShell role="Organiser" nav={items} tabs={role === "scanner" ? undefined : tabs} footer={role === "scanner" ? null : footer}
       topRight={<Link href="/organiser/notifications" aria-label="Notifications" className="relative"><Bell className="size-5" />{o.unread ? <span className="absolute -top-1 -right-1 size-2 rounded-full bg-accent" /> : null}</Link>}>
       {o.status === "pending" ? <Notice tone="warning" className="mb-6">Your organiser account is being reviewed. You can build events now and publish them once approved, usually within one working day.</Notice> : null}
       {o.status === "suspended" || o.status === "rejected" ? <Notice tone="danger" className="mb-6">Your organiser account is {o.status}. {o.status_reason ?? "Contact support for details."}</Notice> : null}

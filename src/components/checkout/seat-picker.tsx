@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Maximize2, Minus, Plus } from "lucide-react";
+import { Search, ZoomOut } from "lucide-react";
 import { moneyExact } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -15,7 +15,7 @@ export const TIER_COLOURS = ["#9b8cff", "#4cc3ff", "#ff8a65", "#f5c451", "#5fe0b
 const SEAT_R = 11;
 const TABLE_R = 24;
 const price = (t: PickerTier) => (t.price_cents === 0 ? "Free" : moneyExact(t.price_cents, t.currency));
-const LIME = "#d7ff3a", INK = "#0a0a0b", DEAD = "#2a2a2e";
+const LIME = "#d7ff3a", INK = "#0a0a0b", DEAD = "#2a2a2e", GREY = "#8e8e96", SOLD = "#ef4444";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Area = PickerSection & { bx: number; by: number; bw: number; bh: number };
@@ -33,6 +33,10 @@ export function SeatPicker({
   const svgRef = useRef<SVGSVGElement>(null);
   const colour = useMemo(() => new Map(tiers.map((t, i) => [t.id, TIER_COLOURS[i % TIER_COLOURS.length]])), [tiers]);
   const tierById = useMemo(() => new Map(tiers.map((t) => [t.id, t])), [tiers]);
+  // One price on the map: seats are plain grey (available), lime (yours) and red (sold). Several prices keep their colours.
+  const mapTierIds = useMemo(() => new Set([...seats, ...tables].map((x) => x.tier).filter(Boolean)), [seats, tables]);
+  const mono = mapTierIds.size <= 1;
+  const seatColour = (tierId: string) => (mono ? GREY : colour.get(tierId));
   const chosen = useMemo(() => new Set(selected), [selected]);
   const chosenTables = useMemo(() => new Set(selectedTables), [selectedTables]);
 
@@ -50,8 +54,8 @@ export function SeatPicker({
     const xs = [...seats.map((s) => s.x), ...tables.map((t) => t.x), ...areas.flatMap((a) => [a.bx, a.bx + a.bw])];
     const ys = [...seats.map((s) => s.y), ...tables.map((t) => t.y), ...areas.flatMap((a) => [a.by, a.by + a.bh])];
     if (!xs.length) return { x: -300, y: 0, w: 600, h: 400 };
-    const minX = Math.min(...xs, -240) - 56, maxX = Math.max(...xs, 240) + 56;
-    const minY = Math.min(...ys) - 150, maxY = Math.max(...ys) + 48;
+    const minX = Math.min(...xs, -210) - 44, maxX = Math.max(...xs, 210) + 44;
+    const minY = Math.min(...ys) - 120, maxY = Math.max(...ys) + 30;
     return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
   }, [seats, tables, areas]);
   const cx = full.x + full.w / 2;
@@ -163,17 +167,17 @@ export function SeatPicker({
         </div>
       ) : null}
 
-      <div className="relative -mx-5 overflow-hidden border-y border-edge bg-[#0d0d10] md:mx-0 md:rounded-media md:border">
+      <div className="relative -mx-5 overflow-hidden md:mx-0 md:rounded-media md:border md:border-edge md:bg-[#0d0d10]">
         <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet"
-          className="block h-[min(52vh,560px)] md:h-[min(64vh,560px)] w-full cursor-grab touch-none select-none active:cursor-grabbing"
+          style={{ aspectRatio: `${full.w} / ${full.h}` }}
+          className="block max-h-[56vh] w-full md:h-[min(64vh,560px)] md:max-h-none cursor-grab touch-none select-none active:cursor-grabbing"
           role="group" aria-label="Seat map. The stage is at the top. Drag to move around, use the plus and minus buttons to zoom."
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           <defs>
-            <linearGradient id="stage" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={LIME} stopOpacity="0.28" /><stop offset="1" stopColor={LIME} stopOpacity="0" /></linearGradient>
             <pattern id="standing" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#ffffff" strokeOpacity="0.06" strokeWidth="4" /></pattern>
           </defs>
-          <path d={`M ${cx - 230} ${full.y + 24} H ${cx + 230} Q ${cx + 210} ${full.y + 68} ${cx} ${full.y + 72} Q ${cx - 210} ${full.y + 68} ${cx - 230} ${full.y + 24} Z`} fill="url(#stage)" stroke={LIME} strokeOpacity="0.5" />
-          <text x={cx} y={full.y + 52} textAnchor="middle" className="fill-fg text-[15px] font-semibold tracking-[0.3em]">STAGE</text>
+          <path d={`M ${cx - 150} ${full.y + 16} H ${cx + 150} L ${cx + 180} ${full.y + 72} H ${cx - 180} Z`} fill="#3a3a40" stroke="#55555c" strokeWidth={1.5} strokeLinejoin="round" />
+          <text x={cx} y={full.y + 51} textAnchor="middle" className="fill-fg text-[20px] font-semibold">Stage</text>
 
           {areas.map((a) => {
             const tier = a.tier ? tierById.get(a.tier) : undefined;
@@ -189,7 +193,7 @@ export function SeatPicker({
                     <text x={a.bx + a.bw / 2} y={a.by + a.bh / 2 + 18} textAnchor="middle" className="fill-muted text-[12px]">Standing{tier ? ` · ${price(tier)}` : ""} · choose below</text>
                   </>
                 ) : (
-                  <text x={a.bx + a.bw / 2} y={a.by - 10} textAnchor="middle" className="fill-muted text-[13px] font-medium uppercase tracking-[0.18em]" aria-hidden>{a.name}</text>
+                  areas.length > 1 ? <text x={a.bx + a.bw / 2} y={a.by - 10} textAnchor="middle" className="fill-muted text-[13px] font-medium uppercase tracking-[0.18em]" aria-hidden>{a.name}</text> : null
                 )}
               </g>
             );
@@ -197,8 +201,7 @@ export function SeatPicker({
 
           {rows.map((r) => (
             <g key={`${r.section}${r.row}`} className="fill-faint text-[12px] font-medium" aria-hidden>
-              <text x={r.minX - 26} y={r.y + 4} textAnchor="middle">{r.row}</text>
-              <text x={r.maxX + 26} y={r.y + 4} textAnchor="middle">{r.row}</text>
+              <text x={r.minX - 30} y={r.y + 5} textAnchor="middle" className="fill-fg/80 text-[15px]">{r.row}</text>
             </g>
           ))}
 
@@ -211,8 +214,8 @@ export function SeatPicker({
             const status = on ? "selected" : held ? "on hold" : s.state === "sold" ? "sold" : open ? "available" : "unavailable";
             const label = `Row ${s.row}, seat ${s.number}${s.accessible ? ", accessible" : ""}${tier ? `, ${tier.name} ${price(tier)}` : ""}, ${status}`;
             const toggle = () => { if (can || on) onToggle(s.id); };
-            const fill = on ? LIME : open ? colour.get(tier!.id) : held ? "transparent" : DEAD;
-            const common = { fill, fillOpacity: on || !open ? 1 : isFull ? 0.35 : 0.9, stroke: held ? "#8a8a93" : INK, strokeWidth: 2, strokeDasharray: held ? "3 3" : undefined };
+            const fill = on ? LIME : open ? seatColour(tier!.id) : held ? "transparent" : s.state === "sold" ? SOLD : DEAD;
+            const common = { fill, fillOpacity: on || !open ? 1 : isFull ? 0.35 : 0.95, stroke: held ? "#8a8a93" : INK, strokeWidth: 2, strokeDasharray: held ? "3 3" : undefined };
             return (
               <g key={s.id} role="button" tabIndex={open ? 0 : -1} aria-label={label} aria-pressed={on} aria-disabled={!can}
                 onClick={tap(toggle)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
@@ -222,9 +225,7 @@ export function SeatPicker({
                 {s.accessible
                   ? <rect x={s.x - SEAT_R} y={s.y - SEAT_R} width={SEAT_R * 2} height={SEAT_R * 2} rx={5} {...common} />
                   : <circle cx={s.x} cy={s.y} r={SEAT_R} {...common} />}
-                {on ? <path d={`M ${s.x - 4.5} ${s.y} l 3 3 l 6 -6.5`} fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-                  : s.accessible && open ? <text x={s.x} y={s.y + 4} textAnchor="middle" className="fill-ink text-[11px] font-bold" aria-hidden>A</text>
-                  : s.state === "sold" ? <path d={`M ${s.x - 3.5} ${s.y - 3.5} l 7 7 M ${s.x + 3.5} ${s.y - 3.5} l -7 7`} stroke="#5c5c63" strokeWidth={1.6} strokeLinecap="round" /> : null}
+                {s.accessible && (open || on) ? <text x={s.x} y={s.y + 4} textAnchor="middle" className="fill-ink text-[11px] font-bold" aria-hidden>A</text> : null}
               </g>
             );
           })}
@@ -236,7 +237,7 @@ export function SeatPicker({
             const status = on ? "selected" : t.state === "held" ? "on hold" : t.state === "sold" ? "booked" : open ? "available" : "unavailable";
             const label = `Table ${t.label}, ${t.seats} seats${tier ? `, ${tier.name} ${price(tier)} per seat` : ""}, ${status}`;
             const toggle = () => { if (open || on) onToggleTable?.(t.id); };
-            const base = on ? LIME : open ? colour.get(tier!.id)! : DEAD;
+            const base = on ? LIME : open ? seatColour(tier!.id)! : t.state === "sold" ? SOLD : DEAD;
             return (
               <g key={t.id} role="button" tabIndex={open ? 0 : -1} aria-label={label} aria-pressed={on} aria-disabled={!open && !on}
                 onClick={tap(toggle)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
@@ -254,22 +255,21 @@ export function SeatPicker({
           })}
         </svg>
 
-        <div className="absolute right-3 bottom-3 flex flex-col overflow-hidden rounded-control border border-edge bg-ink/90 backdrop-blur">
-          <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.5)} className="flex size-10 items-center justify-center text-fg hover:bg-white/5"><Plus className="size-4" /></button>
-          <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)} className="flex size-10 items-center justify-center border-t border-edge text-fg hover:bg-white/5"><Minus className="size-4" /></button>
-          <button type="button" aria-label="Show the whole venue" onClick={() => setView(full)} className="flex size-10 items-center justify-center border-t border-edge text-fg hover:bg-white/5"><Maximize2 className="size-4" /></button>
-        </div>
+        <button type="button" aria-label={zoomed ? "Show the whole venue" : "Zoom in"} onClick={() => (zoomed ? setView(full) : zoomBy(2))}
+          className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full text-fg transition hover:bg-white/10">
+          {zoomed ? <ZoomOut className="size-5" /> : <Search className="size-5" />}
+        </button>
       </div>
 
-      <p className="text-center text-xs text-faint">Drag to move around. Pinch or use + and − to zoom.</p>
-      <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Key">
-        {tiers.filter((t) => seats.some((s) => s.tier === t.id) || tables.some((x) => x.tier === t.id)).map((t) => (
-          <li key={t.id} className="flex items-center gap-2"><span className="size-3.5 rounded-full" style={{ background: colour.get(t.id) }} />{t.name} · {price(t)}</li>
-        ))}
-        <li className="flex items-center gap-2"><span className="flex size-3.5 items-center justify-center rounded-full bg-accent"><Check className="size-2.5 text-ink" strokeWidth={4} /></span>Yours</li>
-        {hasAccessible ? <li className="flex items-center gap-2"><span className="flex size-3.5 items-center justify-center rounded-[4px] bg-white/70 text-[9px] font-bold text-ink">A</span>Accessible</li> : null}
+      <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 pt-1 text-[14px]" aria-label="Key">
+        {mono ? <li className="flex items-center gap-2"><span className="size-3.5 rounded-full" style={{ background: GREY }} />Available</li>
+          : tiers.filter((t) => mapTierIds.has(t.id)).map((t) => (
+            <li key={t.id} className="flex items-center gap-2"><span className="size-3.5 rounded-full" style={{ background: colour.get(t.id) }} />{t.name} · {price(t)}</li>
+          ))}
+        <li className="flex items-center gap-2"><span className="size-3.5 rounded-full bg-accent" />Selected</li>
+        <li className="flex items-center gap-2"><span className="size-3.5 rounded-full" style={{ background: SOLD }} />Sold</li>
         {hasHeld ? <li className="flex items-center gap-2"><span className="size-3.5 rounded-full border-2 border-dashed border-[#8a8a93]" />On hold</li> : null}
-        <li className="flex items-center gap-2"><span className="size-3.5 rounded-full bg-[#2a2a2e]" />Sold or unavailable</li>
+        {hasAccessible ? <li className="flex items-center gap-2"><span className="flex size-3.5 items-center justify-center rounded-[4px] bg-white/70 text-[9px] font-bold text-ink">A</span>Accessible</li> : null}
       </ul>
       {isFull ? <p className="text-sm text-muted">You can pick up to {max} seats in one order.</p> : null}
     </div>

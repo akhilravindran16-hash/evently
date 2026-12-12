@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
 import { sql } from "@/lib/db";
 import { requireOrganiser } from "@/lib/auth/session";
-import { STEPS } from "@/lib/organiser/events";
-import { BasicsStep, Stepper } from "@/components/organiser/wizard";
+import { QuickCreate, ThreeSteps } from "@/components/organiser/quick-create";
+import { BackButton } from "@/components/events/back-button";
 
 export const metadata: Metadata = { title: "Create event" };
 
 export default async function NewEventPage() {
-  await requireOrganiser(["owner", "admin", "staff"]);
-  const categories = await sql<{ id: number; name: string }[]>`select id, name from event_categories where active order by sort`;
+  const { organiserId } = await requireOrganiser(["owner", "admin", "staff"]);
+  const [categories, venues] = await Promise.all([
+    sql<{ id: number; name: string }[]>`select id, name from event_categories where active order by sort`,
+    // Venues this organiser has used before, most recent first.
+    sql<{ name: string; city: string }[]>`
+      select location_name as name, city from events
+      where organiser_id = ${organiserId} and location_type = 'venue' and location_name is not null and city is not null
+      group by location_name, city order by max(created_at) desc limit 20`,
+  ]);
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <h1 className="text-[28px] font-semibold tracking-tight">Create event</h1>
-      <Stepper steps={STEPS} current={1} done={STEPS.map(() => false)} />
-      <section className="rounded-card bg-surface p-5 md:p-7"><h2 className="mb-5 text-xl font-semibold">Basics</h2><BasicsStep categories={categories} /></section>
+    <div className="mx-auto flex max-w-xl flex-col gap-5">
+      <header className="relative flex h-11 items-center justify-center md:justify-start">
+        <BackButton fallback="/organiser/events" className="absolute left-0 bg-transparent backdrop-blur-none md:hidden" />
+        <h1 className="text-[22px] font-bold tracking-tight md:text-[28px]">Create Event</h1>
+      </header>
+      <div className="flex justify-center md:justify-start"><ThreeSteps current={1} /></div>
+      <QuickCreate categories={categories} venues={venues} />
     </div>
   );
 }

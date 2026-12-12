@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarPlus } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarPlus, Coins, Ticket } from "lucide-react";
 import { requireOrganiser } from "@/lib/auth/session";
 import { delta, eventStatusLabel, organiserCapacity, organiserDashboard, organiserEvents } from "@/lib/queries/organiser";
 import { amount as money, shortDay } from "@/lib/format";
@@ -33,10 +33,10 @@ export default async function OrganiserHome({ searchParams }: PageProps<"/organi
   const [{ current, previous, series }, events, cap] = await Promise.all([organiserDashboard(organiserId, days), organiserEvents(organiserId, { status: "upcoming", limit: 6 }), organiserCapacity(organiserId)]);
   const first = (viewer.fullName ?? viewer.email).split(/[\s@]/)[0];
   const stats = [
-    { label: "Tickets sold", value: current.tickets.toLocaleString("en-IE"), d: delta(current.tickets, previous.tickets) },
-    { label: "Gross sales", value: money(current.gross, "EUR"), d: delta(current.gross, previous.gross) },
-    { label: "Your net", value: money(current.earnings, "EUR"), d: delta(current.earnings, previous.earnings) },
-    { label: "Remaining capacity", value: cap.remaining.toLocaleString("en-IE"), d: null, sub: `across ${cap.events} upcoming event${cap.events === 1 ? "" : "s"}` },
+    { label: "Tickets Sold", icon: Ticket, value: current.tickets.toLocaleString("en-IE"), d: delta(current.tickets, previous.tickets) },
+    { label: "Gross Sales", icon: Coins, value: money(current.gross, "EUR"), d: delta(current.gross, previous.gross) },
+    { label: "Net Earnings", icon: BarChart3, value: money(current.earnings, "EUR"), d: delta(current.earnings, previous.earnings) },
+    { label: "Upcoming Events", icon: CalendarDays, value: cap.events.toLocaleString("en-IE"), d: null, sub: `${cap.remaining.toLocaleString("en-IE")} tickets left to sell` },
   ];
   // Where each euro of ticket sales went in this period.
   const breakdown = [
@@ -46,26 +46,33 @@ export default async function OrganiserHome({ searchParams }: PageProps<"/organi
     { label: "Your net", value: current.earnings, note: current.refunds ? `Before ${money(current.refunds, "EUR")} of refunds` : "Paid out by Stripe on your schedule", strong: true },
   ];
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-5 md:gap-8">
+      <header className="flex flex-wrap items-center justify-between gap-3 md:items-start md:gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight">{greeting()}, {first} 👋</h1>
-          <p className="mt-1 text-muted">Here&apos;s what&apos;s happening with your events.</p>
+          <h1 className="text-[22px] font-bold tracking-tight md:text-[28px] md:font-semibold">{greeting()}<span className="md:hidden">!</span><span className="hidden md:inline">, {first} 👋</span></h1>
+          <p className="mt-1 hidden text-muted md:block">Here&apos;s what&apos;s happening with your events.</p>
         </div>
         <RangeSelect value={range} />
       </header>
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-edge bg-surface p-4 md:p-5">
-            <p className="text-sm text-fg/80">{s.label}</p>
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-              <p className="text-2xl leading-none font-semibold tracking-tight tabular-nums md:text-[28px]">{s.value}</p>
-              {s.d ? <span className={s.d.startsWith("-") ? "text-sm font-medium text-danger" : "text-sm font-medium text-success"}>{s.d}</span> : null}
+          <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-edge bg-surface p-3.5 md:block md:p-5">
+            <s.icon className="size-8 shrink-0 text-accent md:mb-3 md:size-6" aria-hidden />
+            <div className="min-w-0">
+              <p className="truncate text-[12px] text-fg/80 md:text-sm">{s.label}</p>
+              <div className="mt-0.5 flex flex-wrap items-end justify-between gap-x-2 md:mt-3">
+                <p className="text-[20px] leading-tight font-semibold tracking-tight tabular-nums md:text-[28px] md:leading-none">{s.value}</p>
+                {s.d ? <span className={`hidden text-sm font-medium md:inline ${s.d.startsWith("-") ? "text-danger" : "text-success"}`}>{s.d}</span> : null}
+              </div>
+              {"sub" in s && s.sub ? <p className="mt-2 hidden text-xs text-muted md:block">{s.sub}</p> : null}
             </div>
-            {"sub" in s && s.sub ? <p className="mt-2 text-xs text-muted">{s.sub}</p> : null}
           </div>
         ))}
       </section>
+      <section aria-label="Gross sales over time">
+        <AreaChart label={`Gross sales to date, ${RANGES[range].toLowerCase()}`} data={cumulative(series).map((p) => ({ label: `${shortDay(p.d, "Europe/Dublin")} · total so far`, value: p.total }))} format={{ currency: "EUR" }} />
+      </section>
+      <LinkButton href="/organiser/events/new" size="lg" className="w-full md:hidden">Create Event</LinkButton>
       <section aria-label="Money breakdown" className="rounded-card border border-edge bg-surface">
         <h2 className="border-b border-edge px-5 py-4 font-semibold">Where the money went, {RANGES[range].toLowerCase()}</h2>
         <dl className="divide-y divide-edge">
@@ -77,9 +84,6 @@ export default async function OrganiserHome({ searchParams }: PageProps<"/organi
           ))}
         </dl>
         {current.buyerFees ? <p className="border-t border-edge px-5 py-3 text-xs text-muted">Buyers also paid {money(current.buyerFees, "EUR")} in booking fees to TIVIO.ie. These aren&apos;t part of your sales.</p> : null}
-      </section>
-      <section aria-label="Gross sales over time">
-        <AreaChart label={`Gross sales to date, ${RANGES[range].toLowerCase()}`} data={cumulative(series).map((p) => ({ label: `${shortDay(p.d, "Europe/Dublin")} · total so far`, value: p.total }))} format={{ currency: "EUR" }} />
       </section>
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between">

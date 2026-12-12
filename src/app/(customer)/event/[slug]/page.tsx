@@ -8,7 +8,7 @@ import { sql } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getViewer } from "@/lib/auth/session";
 import { getEventBySlug, getEventImages, getTicketTypes, listEvents, savedEventIds } from "@/lib/queries/events";
-import { formatEventRange, formatLongDate, money, refundCopy } from "@/lib/format";
+import { clock, formatEventRange, formatLongDate, money, refundCopy, shortDay } from "@/lib/format";
 import { Badge, Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { Carousel, EventCard, availability } from "@/components/events/event-card";
@@ -88,7 +88,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
     <LinkButton href="/" variant="secondary" size="lg" className="w-full">This event has ended</LinkButton>
   ) : soldOut ? null : types.length === 0 ? null : (
     <LinkButton href={`/event/${e.slug}/tickets`} size="lg" className="w-full">
-      {e.seating_mode === "reserved" ? "Choose seats" : priceText === "Free" ? "Register for free" : "Book tickets"}
+      {e.seating_mode === "reserved" ? "Select seats" : priceText === "Free" ? "Register for free" : "Select tickets"}
     </LinkButton>
   );
   const gallery = images.filter((img) => img.url !== e.cover_image_url);
@@ -100,6 +100,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
     ...(e.seating_mode === "reserved" ? [{ icon: Armchair, label: "Reserved seating: pick your seats" }] : []),
   ];
 
+  const PlaceIcon = facts[1].icon;
   return (
     <article className="relative">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
@@ -126,18 +127,24 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
             {isPreview ? <Badge tone="warning">Preview</Badge> : null}
           </div>
           <h1 className="max-w-4xl text-[2.4rem] leading-[1.02] font-bold tracking-[-0.04em] md:text-[4.25rem]">{e.title}</h1>
-          <div className="flex flex-col gap-2.5 text-[15px] md:flex-row md:flex-wrap md:items-center md:gap-x-7 md:text-[17px]">
+          {/* Phones: date, venue and age, as on the app's event screen */}
+          <ul className="flex flex-col gap-2 text-[15px] md:hidden">
+            <li className="flex items-center gap-3 text-fg/90"><CalendarDays className="size-5 shrink-0 text-fg/80" />{shortDay(e.starts_at, e.timezone)}, {clock(e.starts_at, e.timezone)}</li>
+            <li className="flex items-center gap-3 text-fg/90"><PlaceIcon className="size-5 shrink-0 text-fg/80" />{facts[1].label}</li>
+            <li className="flex items-center gap-3 text-fg/90"><Users className="size-5 shrink-0 text-fg/80" />{e.age_restriction ? `${e.age_restriction}+ only` : "All ages"}</li>
+          </ul>
+          <div className="hidden flex-wrap items-center gap-x-7 gap-2.5 text-[17px] md:flex">
             {facts.slice(0, 2).map((f, i) => <span key={i} title={f.title} className="flex items-center gap-2.5 text-fg/90"><f.icon className="size-5 shrink-0 text-accent" />{f.label}</span>)}
-            {priceText ? <span className="text-lg font-semibold md:ml-auto md:text-2xl">{priceText}</span> : null}
+            {priceText ? <span className="ml-auto text-2xl font-semibold">{priceText}</span> : null}
           </div>
         </div>
       </header>
 
-      <div className="page grid gap-12 pt-10 md:grid-cols-[minmax(0,1fr)_380px] md:gap-16 md:pt-14">
+      <div className="page grid gap-12 pt-5 md:grid-cols-[minmax(0,1fr)_380px] md:gap-16 md:pt-14">
         <div className="flex min-w-0 flex-col gap-12">
           <section className="flex flex-col gap-4" aria-labelledby="about">
-            <h2 id="about" className="text-title font-semibold md:text-[1.75rem]">About this event</h2>
-            <p className="text-[17px] leading-relaxed text-fg/90 md:text-lg">{e.summary}</p>
+            <h2 id="about" className="sr-only font-semibold md:not-sr-only md:text-[1.75rem]">About this event</h2>
+            <p className="text-[16px] leading-relaxed text-fg/90 md:text-lg">{e.summary}</p>
             {e.description && e.description !== e.summary ? (
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
@@ -255,10 +262,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
       {/* Mobile sticky booking bar */}
       {cta ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-edge bg-ink/90 px-5 pt-3 pb-safe backdrop-blur-xl md:hidden">
-          <div className="flex items-center gap-4">
-            {priceText ? <div className="shrink-0"><span className="block text-xs text-muted">{priceText === "Free" ? "Price" : "Tickets"}</span><span className="block text-lg font-semibold">{priceText}</span></div> : null}
-            <div className="flex-1">{cta}</div>
-          </div>
+          {cta}
         </div>
       ) : null}
       <div className="h-28 md:hidden" />

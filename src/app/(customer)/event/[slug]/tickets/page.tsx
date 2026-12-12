@@ -20,13 +20,13 @@ export default async function TicketsPage({ params, searchParams }: PageProps<"/
 
   return (
     <div className={`mx-auto flex min-h-[100dvh] ${seatMap ? "max-w-3xl" : "max-w-xl"} flex-col px-5 pt-[calc(var(--safe-top)+12px)] md:min-h-0 md:pt-10`}>
-      <header className="relative mb-6 flex h-11 items-center justify-center">
+      <header className="relative mb-5 flex h-11 items-center justify-center">
         <BackButton fallback={`/event/${e.slug}`} className="absolute left-0 bg-transparent backdrop-blur-none" />
         <div className="text-center">
-          <h1 className="text-[22px] font-bold tracking-tight">{seatMap?.seats.length ? "Choose your seats" : seatMap?.tables.length ? "Choose your table" : "Select tickets"}</h1>
+          <h1 className="text-[22px] font-bold tracking-tight">{seatMap?.seats.length ? "Select Seats" : seatMap?.tables.length ? "Select Table" : "Select Tickets"}</h1>
         </div>
       </header>
-      <div className="mb-5 flex items-center gap-4 rounded-card border border-edge bg-surface p-3">
+      <div className="mb-5 hidden items-center gap-4 rounded-card border md:flex border-edge bg-surface p-3">
         <div className="relative size-16 shrink-0 overflow-hidden rounded-control bg-raised">
           {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill sizes="64px" className="object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
         </div>

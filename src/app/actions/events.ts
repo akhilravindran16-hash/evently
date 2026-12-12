@@ -202,3 +202,42 @@ async function notifyHolders(eventId: string, subject: string, body: string) {
   const rows = await sql<{ email: string }[]>`select distinct holder_email as email from tickets where event_id = ${eventId} and status = 'valid'`;
   for (const r of rows) await sendSimple(r.email, subject, subject, [body], { href: `${env.appUrl}/my-tickets`, label: "View my tickets" }, "event_update");
 }
+
+const quickSchema = z.object({
+  title: z.string().trim().min(3, "Title needs at least 3 characters.").max(140),
+  categoryId: z.coerce.number().int().positive("Pick a category."),
+  startsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Pick a date and time."),
+  venue: z.string().trim().max(200).default(""),
+  venueName: z.string().trim().max(120).default(""),
+  venueCity: z.string().trim().max(80).default(""),
+  eventType: z.enum(["general_admission", "reserved"]).default("general_admission"),
+});
+
+/**
+ * Step 1 of the quick "Create event" flow: title, category, date and time, venue and type.
+ * Creates a draft (nothing is public) and continues to Tickets. Reserved events then go on to the seat map.
+ */
+export async function quickCreateEvent(_: StepResult, form: FormData): Promise<StepResult> {
+  const { organiserId, viewer } = await requireOrganiser([...editors]);
+  const p = quickSchema.safeParse(fields(form));
+  if (!p.success) return invalid(p.error);
+  const d = p.data;
+  // A known venue comes as "name|city"; a new one from the two text fields.
+  const [venueName, venueCity] = d.venue && d.venue !== "new" ? d.venue.split("|").map((s) => s.trim()) : [d.venueName, d.venueCity];
+  if (!venueName) return { ok: false, message: "Choose a venue or add a new one.", fieldErrors: { venue: "Required.", venueName: "Required." } };
+  if (!venueCity) return { ok: false, message: "Add the venue's town or city.", fieldErrors: { venueCity: "Required." } };
+  let eventId: string;
+  try {
+    const [cat] = await sql<{ ok: boolean }[]>`select active as ok from event_categories where id = ${d.categoryId}`;
+    if (!cat?.ok) return { ok: false, message: "Pick one of the live entertainment categories.", fieldErrors: { categoryId: "Pick a category." } };
+    const [org] = await sql<{ tz: string }[]>`select c.default_timezone as tz from organisers o join countries c on c.code = o.country where o.id = ${organiserId}`;
+    const [date, time] = d.startsAt.split("T");
+    const start = zonedToUtc(date, time, org?.tz ?? "Europe/Dublin");
+    if (start.getTime() < Date.now()) return { ok: false, message: "Pick a start time in the future.", fieldErrors: { startsAt: "This is in the past." } };
+    eventId = await createDraft(organiserId, viewer.userId, { title: d.title, categoryId: d.categoryId, summary: "", description: "", tags: "", lineup: "" });
+    // Three hours by default; the organiser can change the end time later.
+    await sql`update events set starts_at = ${start}, ends_at = ${new Date(start.getTime() + 3 * 3_600_000)},
+      location_type = 'venue', location_name = ${venueName.slice(0, 120)}, city = ${venueCity.slice(0, 80)} where id = ${eventId}`;
+  } catch (e) { return fail(e); }
+  redirect(`/organiser/events/${eventId}/edit?step=5${d.eventType === "reserved" ? "&reserved=1" : ""}`);
+}
