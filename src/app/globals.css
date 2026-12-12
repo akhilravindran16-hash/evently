@@ -135,3 +135,6 @@ body {
 .leaflet-control-attribution { background: rgb(10 10 11 / 0.7) !important; color: var(--color-muted) !important; font-size: 10px; }
 .leaflet-control-attribution a { color: var(--color-muted) !important; }
 
+
+/* OpenStreetMap tiles darkened to match the dark theme. */
+.tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6); }

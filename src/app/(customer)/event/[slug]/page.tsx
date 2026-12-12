@@ -121,14 +121,14 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
             <div className="flex gap-2"><ShareButton title={e.title} url={url} /><SaveButton eventId={e.id} saved={saved.has(e.id)} /></div>
           </div>
           <div className="flex flex-wrap items-center gap-2 md:mt-6">
-            {e.category_name ? <Link href={`/search?category=${e.category_slug}`} className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 text-sm font-semibold text-accent-ink">{e.category_name}</Link> : null}
+            {e.category_name ? <Link href={`/search?category=${e.category_slug}`} className="inline-flex h-7 items-center rounded-full bg-accent px-3 text-[13px] font-semibold text-accent-ink md:h-8 md:px-3.5 md:text-sm">{e.category_name}</Link> : null}
             {e.tags.slice(0, 2).map((t) => <span key={t} className="inline-flex h-8 items-center rounded-full bg-white/10 px-3.5 text-sm font-medium backdrop-blur-md">{t}</span>)}
             {avail ? <Badge tone={avail.tone} className="h-8 px-3.5 text-sm">{avail.label}</Badge> : null}
             {isPreview ? <Badge tone="warning">Preview</Badge> : null}
           </div>
-          <h1 className="max-w-4xl text-[1.9rem] leading-[1.05] font-bold tracking-[-0.04em] md:text-[4.25rem]">{e.title}</h1>
+          <h1 className="max-w-4xl text-[1.6rem] leading-[1.08] font-bold tracking-[-0.04em] md:text-[4.25rem]">{e.title}</h1>
           {/* Phones: date, venue and age, as on the app's event screen */}
-          <ul className="flex flex-col gap-2 text-[15px] md:hidden">
+          <ul className="flex flex-col gap-1.5 text-[14px] md:hidden">
             <li className="flex items-center gap-3 text-fg/90"><CalendarDays className="size-5 shrink-0 text-fg/80" />{shortDay(e.starts_at, e.timezone)}, {clock(e.starts_at, e.timezone)}</li>
             <li className="flex items-center gap-3 text-fg/90"><PlaceIcon className="size-5 shrink-0 text-fg/80" />{facts[1].label}</li>
             <li className="flex items-center gap-3 text-fg/90"><Users className="size-5 shrink-0 text-fg/80" />{e.age_restriction ? `${e.age_restriction}+ only` : "All ages"}</li>
@@ -140,14 +140,14 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
         </div>
       </header>
 
-      <div className="page grid gap-12 pt-5 md:grid-cols-[minmax(0,1fr)_380px] md:gap-16 md:pt-14">
-        <div className="flex min-w-0 flex-col gap-12">
-          <section className="flex flex-col gap-4" aria-labelledby="about">
+      <div className="page grid gap-10 pt-4 md:grid-cols-[minmax(0,1fr)_380px] md:gap-16 md:pt-14">
+        <div className="flex min-w-0 flex-col gap-8 md:gap-12">
+          <section className="flex flex-col gap-3 md:gap-4" aria-labelledby="about">
             <h2 id="about" className="sr-only font-semibold md:not-sr-only md:text-[1.75rem]">About this event</h2>
-            <p className="text-[16px] leading-relaxed text-fg/90 md:text-lg">{e.summary}</p>
+            <p className="text-[14px] leading-relaxed text-fg/85 md:text-lg">{e.summary}</p>
             {e.description && e.description !== e.summary ? (
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
+                <summary className="flex cursor-pointer list-none items-center gap-1 text-[14px] font-semibold md:text-base">
                   <span className="group-open:hidden">Read more</span><span className="hidden group-open:inline">Show less</span><ChevronDown className="size-4 transition group-open:rotate-180" />
                 </summary>
                 <div className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">{e.description}</div>
@@ -159,39 +159,39 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
           </section>
 
           {/* Tickets on phones (desktop has the panel) */}
-          <section className="flex flex-col gap-4 md:hidden" aria-labelledby="tickets-m">
-            <h2 id="tickets-m" className="text-title font-semibold">Tickets</h2>
+          <section className="flex flex-col gap-3 md:hidden" aria-labelledby="tickets-m">
+            <h2 id="tickets-m" className="text-[18px] font-semibold">Tickets</h2>
             <TicketList types={types} />
           </section>
 
           {e.lineup.length > 0 ? (
-            <section className="flex flex-col gap-4" aria-labelledby="lineup">
-              <h2 id="lineup" className="text-title font-semibold md:text-[1.75rem]">Lineup</h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <section className="flex flex-col gap-3 md:gap-4" aria-labelledby="lineup">
+              <h2 id="lineup" className="text-[18px] font-semibold md:text-[1.75rem]">Lineup</h2>
+              <div className="grid grid-cols-3 gap-2 md:gap-3">
                 {e.lineup.map((a, i) => (
-                  <div key={`${a.name}-${i}`} className="relative aspect-[4/3] overflow-hidden rounded-media bg-raised ring-1 ring-edge">
+                  <div key={`${a.name}-${i}`} className="relative aspect-square overflow-hidden rounded-xl bg-raised ring-1 ring-edge md:aspect-[4/3] md:rounded-media">
                     {a.image_url ? <Image src={a.image_url} alt={a.name} fill sizes="(max-width: 768px) 50vw, 260px" className="object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-4xl font-bold text-accent">{a.name.slice(0, 1)}</span>}
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pt-8 pb-2.5">
-                      <span className="block truncate font-semibold">{a.name}</span>
-                      {a.role ? <span className="block truncate text-xs text-fg/70">{a.role}</span> : null}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pt-6 pb-1.5 md:px-3 md:pb-2.5">
+                      <span className="block truncate text-[12px] font-semibold md:text-base">{a.name}</span>
+                      {a.role ? <span className="block truncate text-[10px] text-fg/70 md:text-xs">{a.role}</span> : null}
                     </div>
                   </div>
                 ))}
               </div>
               {schedule.length > 1 ? (
                 <ol className="flex flex-col divide-y divide-edge rounded-card border border-edge bg-surface" aria-label="Schedule">
-                  {schedule.map((a, i) => <li key={i} className="flex items-center gap-4 px-5 py-3.5"><span className="w-14 font-semibold text-accent tabular-nums">{a.time}</span><span className="font-medium">{a.name}</span><span className="ml-auto text-sm text-muted">{a.role}</span></li>)}
+                  {schedule.map((a, i) => <li key={i} className="flex items-center gap-3 px-4 py-2.5 text-[13px] md:gap-4 md:px-5 md:py-3.5 md:text-base"><span className="w-11 font-semibold text-accent tabular-nums md:w-14">{a.time}</span><span className="min-w-0 truncate font-medium">{a.name}</span><span className="ml-auto shrink-0 text-[12px] text-muted md:text-sm">{a.role}</span></li>)}
                 </ol>
               ) : null}
             </section>
           ) : null}
 
           {gallery.length > 0 ? (
-            <section className="flex flex-col gap-4" aria-labelledby="gallery">
-              <h2 id="gallery" className="text-title font-semibold md:text-[1.75rem]">Gallery</h2>
+            <section className="flex flex-col gap-3 md:gap-4" aria-labelledby="gallery">
+              <h2 id="gallery" className="text-[18px] font-semibold md:text-[1.75rem]">Gallery</h2>
               <Carousel>
                 {gallery.map((img) => (
-                  <div key={img.id} className="relative aspect-[4/3] w-[78vw] max-w-96 overflow-hidden rounded-media bg-raised md:w-96">
+                  <div key={img.id} className="relative aspect-[4/3] w-[44vw] max-w-96 overflow-hidden rounded-xl bg-raised md:w-96 md:rounded-media">
                     <Image src={img.url} alt={img.alt} fill sizes="384px" className="object-cover" unoptimized={img.url.endsWith(".svg")} />
                   </div>
                 ))}
@@ -200,33 +200,33 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
           ) : null}
 
           {e.location_type !== "online" ? (
-            <section className="flex flex-col gap-4" aria-labelledby="venue">
-              <h2 id="venue" className="text-title font-semibold md:text-[1.75rem]">Venue</h2>
+            <section className="flex flex-col gap-3 md:gap-4" aria-labelledby="venue">
+              <h2 id="venue" className="text-[18px] font-semibold md:text-[1.75rem]">Venue</h2>
               <div className="overflow-hidden rounded-card border border-edge bg-surface">
-                {hasLocation && exactShown ? <div className="h-56 md:h-72"><LazyMap points={[{ id: e.id, lat: e.lat!, lng: e.lng!, title: placeTitle }]} className="h-full w-full" /></div> : null}
-                <div className="flex items-center justify-between gap-4 p-5">
-                  <div className="min-w-0"><p className="font-semibold">{placeTitle}</p>{placeSub ? <p className="text-sm text-muted">{placeSub}</p> : null}</div>
+                {hasLocation && exactShown ? <div className="h-36 md:h-72"><LazyMap points={[{ id: e.id, lat: e.lat!, lng: e.lng!, title: placeTitle }]} className="h-full w-full" /></div> : null}
+                <div className="flex items-center justify-between gap-4 p-3.5 md:p-5">
+                  <div className="min-w-0"><p className="text-[14px] font-semibold md:text-base">{placeTitle}</p>{placeSub ? <p className="text-[12px] text-muted md:text-sm">{placeSub}</p> : null}</div>
                   {hasLocation && exactShown ? <a className="shrink-0 text-sm font-semibold text-accent" href={`https://www.openstreetmap.org/?mlat=${e.lat}&mlon=${e.lng}#map=17/${e.lat}/${e.lng}`} target="_blank" rel="noreferrer">Directions</a> : null}
                 </div>
               </div>
             </section>
           ) : null}
 
-          <section className="flex flex-col gap-4" aria-labelledby="know">
-            <h2 id="know" className="text-title font-semibold md:text-[1.75rem]">Good to know</h2>
-            <div className="grid gap-3 md:grid-cols-2">
-              <Card className="flex gap-3"><Accessibility className="size-5 shrink-0 text-accent" /><div><h3 className="font-semibold">Accessibility</h3><p className="mt-1 text-sm leading-relaxed text-muted">{e.accessibility_info || "Contact the organiser for accessibility information."}</p></div></Card>
-              <Card className="flex gap-3"><ShieldCheck className="size-5 shrink-0 text-accent" /><div><h3 className="font-semibold">Refunds and entry</h3><p className="mt-1 text-sm leading-relaxed text-muted">{refundCopy[e.refund_policy]} {e.policies}</p></div></Card>
+          <section className="flex flex-col gap-3 md:gap-4" aria-labelledby="know">
+            <h2 id="know" className="text-[18px] font-semibold md:text-[1.75rem]">Good to know</h2>
+            <div className="grid gap-2 md:grid-cols-2 md:gap-3">
+              <Card className="flex gap-3 p-4 text-[13px] md:p-5 md:text-base"><Accessibility className="size-5 shrink-0 text-accent" /><div><h3 className="font-semibold">Accessibility</h3><p className="mt-0.5 text-[12px] leading-relaxed text-muted md:text-sm">{e.accessibility_info || "Contact the organiser for accessibility information."}</p></div></Card>
+              <Card className="flex gap-3 p-4 text-[13px] md:p-5 md:text-base"><ShieldCheck className="size-5 shrink-0 text-accent" /><div><h3 className="font-semibold">Refunds and entry</h3><p className="mt-0.5 text-[12px] leading-relaxed text-muted md:text-sm">{refundCopy[e.refund_policy]} {e.policies}</p></div></Card>
             </div>
           </section>
 
-          <Link href={`/o/${e.organiser_slug}`} className="flex items-center gap-4 rounded-card border border-edge bg-surface p-5 transition hover:border-white/15">
-            <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-xl font-bold text-accent-ink">
+          <Link href={`/o/${e.organiser_slug}`} className="flex items-center gap-3 rounded-card border border-edge bg-surface p-3.5 md:gap-4 md:p-5 transition hover:border-white/15">
+            <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-lg md:size-14 md:text-xl font-bold text-accent-ink">
               {e.organiser_logo ? <Image src={e.organiser_logo} alt="" width={56} height={56} className="object-cover" /> : e.organiser_name.slice(0, 1)}
             </span>
             <span className="min-w-0 flex-1">
               <span className="eyebrow block">Organiser</span>
-              <span className="mt-1 block text-lg font-semibold">{e.organiser_name}</span>
+              <span className="mt-0.5 block text-[15px] font-semibold md:text-lg">{e.organiser_name}</span>
               {e.organiser_bio ? <span className="line-clamp-1 text-sm text-muted">{e.organiser_bio}</span> : null}
             </span>
             <ChevronRight className="size-5 text-muted" />
@@ -252,7 +252,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
 
       {related.length > 0 ? (
         <section className="page mt-20 flex flex-col gap-5">
-          <h2 className="text-title font-semibold md:text-[1.75rem]">You might also like</h2>
+          <h2 className="text-[18px] font-semibold md:text-[1.75rem]">You might also like</h2>
           <Carousel>
             {related.map((r) => <EventCard key={r.id} event={r} saved={saved.has(r.id)} className="w-[42vw] max-w-52 md:w-72 md:max-w-none" compact />)}
           </Carousel>
@@ -261,11 +261,11 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
 
       {/* Mobile sticky booking bar */}
       {cta ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-edge bg-ink/90 px-5 pt-3 pb-safe backdrop-blur-xl md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-edge bg-ink/90 px-4 pt-2.5 pb-[calc(var(--safe-bottom)+10px)] backdrop-blur-xl md:hidden [&_a]:h-11 [&_a]:text-[15px]">
           {cta}
         </div>
       ) : null}
-      <div className="h-28 md:hidden" />
+      <div className="h-20 md:hidden" />
     </article>
   );
 }
@@ -279,10 +279,10 @@ function TicketList({ types, compact }: { types: Awaited<ReturnType<typeof getTi
         const notYet = t.sales_start && new Date(t.sales_start) > now;
         const over = t.sales_end && new Date(t.sales_end) <= now;
         return (
-          <li key={t.id} className={compact ? "flex items-center justify-between gap-3 border-b border-edge py-3 last:border-0" : "flex items-center justify-between gap-3 rounded-control border border-edge bg-surface p-4"}>
+          <li key={t.id} className={compact ? "flex items-center justify-between gap-3 border-b border-edge py-3 last:border-0" : "flex items-center justify-between gap-3 rounded-control border border-edge bg-surface px-3.5 py-2.5 text-[14px]"}>
             <span className="min-w-0">
-              <span className="block font-medium">{t.name}</span>
-              <span className="block text-sm text-muted">
+              <span className="block text-[14px] font-medium md:text-base">{t.name}</span>
+              <span className="block text-[12px] text-muted md:text-sm">
                 {t.remaining <= 0 ? "Sold out" : notYet ? `On sale ${new Date(t.sales_start!).toLocaleDateString("en-IE", { day: "numeric", month: "short" })}` : over ? "Sales ended" : t.admits > 1 ? `Admits ${t.admits}` : t.description || (t.remaining <= 10 ? `${t.remaining} left` : "Available")}
               </span>
             </span>

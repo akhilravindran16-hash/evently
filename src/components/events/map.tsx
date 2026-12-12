@@ -14,8 +14,10 @@ export default function EventMap({ points, zoom = 14, className, interactive = t
       const L = await import("leaflet");
       if (cancelled || !ref.current || points.length === 0) return;
       map = L.map(ref.current, { zoomControl: interactive, dragging: interactive, scrollWheelZoom: false, attributionControl: true });
-      L.tileLayer(process.env.NEXT_PUBLIC_MAP_TILE_URL ?? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      // Standard OpenStreetMap tiles (no key), darkened with CSS to suit the app. Set NEXT_PUBLIC_MAP_TILE_URL to use a commercial provider.
+      L.tileLayer(process.env.NEXT_PUBLIC_MAP_TILE_URL ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        className: process.env.NEXT_PUBLIC_MAP_TILE_URL ? undefined : "tiles-dark",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         maxZoom: 19,
       }).addTo(map);
       const icon = (label?: string) => L.divIcon({
