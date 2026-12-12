@@ -12,6 +12,8 @@ function create() {
   return postgres(url, {
     max: Number(process.env.DATABASE_POOL_MAX ?? 5),
     idle_timeout: 20,
+    // Fail fast instead of hanging a request when the database can't be reached.
+    connect_timeout: 10,
     // Supabase's transaction pooler (port 6543) does not support prepared statements.
     prepare: !/:6543\//.test(url),
     transform: { undefined: null },
