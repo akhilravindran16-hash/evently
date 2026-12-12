@@ -64,8 +64,10 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
         </div>
         <div className="page flex items-center justify-between gap-2 pt-[calc(var(--safe-top)+10px)]">
           <div className="flex shrink-0 items-center"><Logo size="md" className="[&_img]:!h-[22px]" /></div>
+          <div className="flex min-w-0 flex-1 justify-center">
+            <GetAppButton className="max-[379px]:px-1.5 max-[379px]:[&>svg]:hidden" />
+          </div>
           <div className="flex min-w-0 items-center gap-1">
-            <GetAppButton />
             <CityPicker city={city} cities={cityNames} className="h-8 gap-1 bg-black/45 px-2.5 text-[12px] [&>svg]:size-3.5 [&>svg:last-child]:hidden min-[380px]:[&>svg:last-child]:block" />
             <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-8 shrink-0 items-center justify-center"><Bell className="size-5" /></Link>
           </div>
