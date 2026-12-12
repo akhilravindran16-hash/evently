@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Menu, UserRound, X } from "lucide-react";
+import { ArrowLeft, LogOut, Menu, UserRound, X } from "lucide-react";
+import { signOut } from "@/app/actions/auth";
 import { cn } from "@/lib/cn";
 import { NavIcon, type NavIconName } from "./nav-icon";
 import { BrandMark } from "@/components/site/logo";
@@ -17,15 +18,24 @@ export function PortalShell({ role, nav, footer, topRight, tabs, children }: { r
   // The most specific match wins, so "Create event" lights up instead of "Events" on its page.
   const best = nav.filter(matches).sort((a, b) => b.href.length - a.href.length)[0];
   const active = (n: NavItem) => best?.href === n.href;
-  const links = (
-    <nav className="flex flex-col gap-1">
+  const links = (compact = false) => (
+    <nav className="flex flex-col gap-0.5">
       {nav.map((n) => (
         <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={active(n) ? "page" : undefined}
-          className={cn("flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] text-fg/85 transition hover:bg-white/5", active(n) && "bg-white/12 font-medium text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]")}>
+          className={cn("flex items-center gap-3 rounded-xl px-3 text-fg/85 transition hover:bg-white/5", compact ? "h-9 text-[14px]" : "h-11 text-[15px]", active(n) && "bg-white/12 font-medium text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]")}>
           <NavIcon name={n.icon} className="size-[18px]" />{n.label}
         </Link>
       ))}
     </nav>
+  );
+  // Way back to the customer site, and sign out: always reachable in the sidebar and the phone menu.
+  const account = (
+    <div className="flex flex-col gap-0.5 border-t border-white/8 pt-2">
+      <Link href="/" onClick={() => setOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] text-fg/85 transition hover:bg-white/5"><ArrowLeft className="size-[18px]" />Back to TIVIO.ie</Link>
+      <form action={signOut}>
+        <button type="submit" className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-[14px] text-danger transition hover:bg-white/5"><LogOut className="size-[18px]" />Sign out</button>
+      </form>
+    </div>
   );
   const brand = (
     <Link href="/" className="block px-2">
@@ -35,10 +45,12 @@ export function PortalShell({ role, nav, footer, topRight, tabs, children }: { r
   );
   return (
     <div className="min-h-dvh bg-ink md:flex">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-white/5 bg-[#0e0e10] p-4 pt-7 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-5 border-r border-white/5 bg-[#0e0e10] p-4 pt-5 md:flex">
         {brand}
-        {links}
-        <div className="mt-auto">{footer}</div>
+        <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+          {links(true)}
+          <div className="mt-auto flex flex-col gap-3">{footer ? <div className="[&>div]:p-3 [&_p+p]:hidden [&_a]:mt-2 [&_a]:h-8">{footer}</div> : null}{account}</div>
+        </div>
       </aside>
       {tabs ? (
         // App-style header: wordmark with the role under it, bell, and the avatar opening the full menu.
@@ -59,10 +71,13 @@ export function PortalShell({ role, nav, footer, topRight, tabs, children }: { r
       {open ? (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal aria-label="Menu">
           <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-72 flex-col gap-8 bg-[#0e0e10] p-4 pt-6">
-            <div className="flex items-start justify-between">{brand}<button aria-label="Close" onClick={() => setOpen(false)} className="flex size-9 items-center justify-center rounded-full bg-raised"><X className="size-4" /></button></div>
-            {links}
-            <div className="mt-auto">{footer}</div>
+          <div className="absolute inset-y-0 left-0 flex w-[min(18rem,82vw)] flex-col overflow-y-auto overscroll-contain bg-[#0e0e10] px-3 pt-[calc(var(--safe-top)+14px)] pb-[calc(var(--safe-bottom)+14px)]">
+            <div className="mb-3 flex items-center justify-between pl-2">
+              <Link href="/" onClick={() => setOpen(false)} className="flex flex-col items-start leading-none"><BrandMark size="sm" className="[&_img]:!h-[24px]" /><span className="mt-1.5 text-[13px] font-semibold text-fg/80">{role}</span></Link>
+              <button aria-label="Close" onClick={() => setOpen(false)} className="flex size-9 items-center justify-center rounded-full bg-raised"><X className="size-4" /></button>
+            </div>
+            {links(true)}
+            <div className="mt-4 flex flex-col gap-3">{footer ? <div className="[&>div]:p-3 [&_p+p]:hidden [&_a]:mt-2 [&_a]:h-8">{footer}</div> : null}{account}</div>
           </div>
         </div>
       ) : null}
