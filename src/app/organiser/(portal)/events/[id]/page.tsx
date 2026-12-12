@@ -1,3 +1,4 @@
+import { nowMs } from "@/lib/clock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,7 +38,7 @@ export default async function OrganiserEventPage({ params, searchParams }: PageP
   const promos = await sql<{ id: string; code: string; kind: string; percent_bps: number | null; amount_cents: number | null; redeemed_count: number; max_redemptions: number | null; active: boolean }[]>`
     select id, code, kind, percent_bps, amount_cents, redeemed_count, max_redemptions, active from promo_codes where event_id = ${id} order by created_at desc`;
   const st = eventStatusLabel(e);
-  const live = ["published", "scheduled"].includes(e.status) && e.ends_at.getTime() > Date.now();
+  const live = ["published", "scheduled"].includes(e.status) && e.ends_at.getTime() > nowMs();
   const stats = [
     ["Tickets", `${s.tickets}`], ["Gross sales", amount(s.gross, e.currency)], ["Your earnings", amount(s.earnings - s.refunded, e.currency)], ["Checked in", `${s.checked_in} / ${s.tickets}`], ["Page views", s.views.toLocaleString("en-IE")],
     ["Conversion", s.views ? `${((s.orders / s.views) * 100).toFixed(1)}%` : "–"],
@@ -90,7 +91,7 @@ export default async function OrganiserEventPage({ params, searchParams }: PageP
           ) : null}
         </section>
       ) : null}
-      {role !== "staff" && e.status !== "cancelled" && e.ends_at.getTime() > Date.now() ? (
+      {role !== "staff" && e.status !== "cancelled" && e.ends_at.getTime() > nowMs() ? (
         <section className="flex flex-wrap items-center gap-6 border-t border-white/5 pt-6">
           {live && s.orders === 0 ? <form action={unpublishAction}><input type="hidden" name="eventId" value={id} /><button className="text-sm font-medium text-muted hover:text-fg">Unpublish</button></form> : null}
           {e.status !== "draft" ? <CancelEventButton eventId={id} paidBookings={s.paid_orders} /> : null}

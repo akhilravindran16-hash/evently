@@ -5,11 +5,15 @@ import { ChevronDown, LocateFixed, MapPin } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 
+function rememberCity(c: string) {
+  document.cookie = `ev_city=${encodeURIComponent(c)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+}
+
 export function CityPicker({ city, cities, className }: { city: string; cities: string[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const choose = (c: string) => {
-    document.cookie = `ev_city=${encodeURIComponent(c)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    rememberCity(c);
     setOpen(false);
     router.refresh();
   };

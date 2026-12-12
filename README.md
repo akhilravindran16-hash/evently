@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Evently
 
-## Getting Started
+A mobile-first event discovery and ticketing marketplace for Ireland and the UK.
+Customers find and book events and keep QR tickets on their phone; organisers
+run events, sell tickets and get paid out through Stripe Connect; Evently's
+admins control commission, plans, moderation and reconciliation.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4,
+Supabase (Postgres, Auth, Storage), Stripe (Connect, Payments, Billing),
+Resend email and web push, deployed on Vercel as an installable PWA.
+
+## What's inside
+
+| Area | Routes |
+|---|---|
+| Customer | `/` Discover, `/search`, `/event/[slug]`, `/checkout/[eventId]`, `/booking/confirmation`, `/my-tickets`, `/my-tickets/[id]`, `/transfer/[token]`, `/saved`, `/notifications`, `/profile`, `/profile/settings`, `/welcome`, `/o/[slug]`, `/pricing`, `/legal/*` |
+| Organiser | `/organiser/register`, `/organiser` dashboard, `/organiser/events` (+ 7-step wizard), `/attendees`, `/scan`, `/finance`, `/analytics`, `/team`, `/settings`, `/notifications` |
+| Admin | `/admin` overview, `/events`, `/organisers`, `/customers`, `/transactions`, `/commissions` (rules, live calculator, plans, ledger), `/payouts`, `/reports`, `/settings` (platform, countries, integrations, admins, audit log) |
+| API | `/api/webhooks/stripe`, `/api/webhooks/stripe-accounts`, `/api/cron/[job]`, `/api/push`, `/api/me/export`, ticket QR and calendar files, organiser and admin CSV exports |
+
+Key design points:
+
+- **Money is integer cents.** One pure fee engine (`src/lib/fees/engine.ts`) is used by checkout, the admin calculator and refunds. Each booking stores a frozen `fee_snapshot`, so later fee changes never alter past bookings.
+- **Fees are versioned.** Rules resolve event > organiser > promotion > country > global. Editing a rule appends a new immutable version with a reason, and every change is audited.
+- **Tickets are issued only after the server verifies payment with Stripe** (webhook or server-side retrieve), never from the browser's word. Inventory is reserved in a transaction with row locks and released by a scheduled job.
+- **Funds flow through Stripe Connect destination charges** straight to the organiser's connected account; Evently keeps an application fee. Evently never holds ticket money in its own bank account and has no stored-value wallet.
+- **Integrations that aren't configured say so.** Missing Stripe, email or push keys show "not configured" in the app and in Admin > Settings. There are no mock successes.
+
+## Run it locally
+
+Requirements: Node 22+, PostgreSQL 16 (or the Supabase CLI).
 
 ```bash
+npm install
+cp .env.example .env.local          # fill APP_SECRET at minimum
+npm run db:reset                    # local Postgres on :54322: shim + migrations + seed
+npm run db:seed-demo                # demo organisers, events, bookings
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without Supabase keys and with `ALLOW_DEV_AUTH=true`, `/login` signs in with
+just an email (development only). Demo users: `admin@`, `alex@`, `maya@`,
+`cian@`, `priya@`, `sam@evently.test`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Without Stripe keys you can browse, book free tickets and use every portal,
+but paid checkout and organiser payouts report that payments are not configured.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tests
 
-## Learn More
+```bash
+npm run typecheck
+npm test            # unit (fee engine) + integration (booking, payments, tickets) against a local database
+```
 
-To learn more about Next.js, take a look at the following resources:
+Integration tests create and drop their own database on the local server.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Documentation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [docs/payments.md](docs/payments.md): money flow, Stripe setup, webhooks, refunds, disputes, billing
+- [docs/admin-setup.md](docs/admin-setup.md): first admin, fee rules, plans, countries, moderation
+- [docs/deployment.md](docs/deployment.md): Supabase, Stripe, Resend, Vercel step by step
+- [docs/production-checklist.md](docs/production-checklist.md): what must be true before live sales
+- [docs/PLAN.md](docs/PLAN.md): original architecture plan
+- [.env.example](.env.example): every environment variable
 
-## Deploy on Vercel
+## Credentials you need to supply
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Service | Values |
+|---|---|
+| Supabase | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (pooler) |
+| Stripe | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `STRIPE_ACCOUNTS_WEBHOOK_SECRET`, plus a Price id per paid plan |
+| Resend | `RESEND_API_KEY`, `EMAIL_FROM` on a verified domain |
+| App | `APP_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL` |
+| Optional | VAPID keys for push, `NEXT_PUBLIC_MAP_TILE_URL`, Apple and Google wallet pass credentials (not yet built) |

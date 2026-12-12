@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { signIn, signInWithGoogle } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -38,7 +39,7 @@ export function LoginForm({ next, defaultEmail, mode, supabase, devAuth, initial
           <button type="button" className="text-sm text-muted hover:text-fg" onClick={() => setM(m === "signup" ? "signin" : "signup")}>{m === "signup" ? "Already have an account? Log in" : "New here? Create an account"}</button>
         </div>
       ) : null}
-      <p className="text-center text-xs text-faint">By continuing you agree to our <a href="/legal/terms" className="underline">terms</a> and <a href="/legal/privacy" className="underline">privacy policy</a>.</p>
+      <p className="text-center text-xs text-faint">By continuing you agree to our <Link href="/legal/terms" className="underline">terms</Link> and <Link href="/legal/privacy" className="underline">privacy policy</Link>.</p>
     </div>
   );
 }

@@ -21,6 +21,10 @@ export interface Viewer {
 
 /** Verified identity for this request (server-side check, never trusts client claims). */
 export const getSession = cache(async (): Promise<{ userId: string; email: string } | null> => {
+  // Always read request cookies first. This marks every caller as per-request, so a
+  // signed-out result can never be prerendered and served to everyone, whatever
+  // integrations the build happened to have configured.
+  const store = await cookies();
   if (env.supabase.configured) {
     const supabase = await supabaseServer();
     const { data } = await supabase.auth.getUser();
@@ -28,7 +32,6 @@ export const getSession = cache(async (): Promise<{ userId: string; email: strin
     return { userId: data.user.id, email: data.user.email ?? "" };
   }
   if (env.devAuthEnabled) {
-    const store = await cookies();
     return verifyDevSession(store.get(DEV_COOKIE)?.value);
   }
   return null;

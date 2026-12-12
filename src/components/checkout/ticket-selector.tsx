@@ -22,20 +22,18 @@ export function TicketSelector({ event, types, accessCode, canUseCode }: { event
   const [promoDraft, setPromoDraft] = useState("");
   const [sheet, setSheet] = useState<null | "promo" | "code">(null);
   const [codeDraft, setCodeDraft] = useState(accessCode ?? "");
-  const [quote, setQuote] = useState<Quote | null>(null);
+  const [fetchedQuote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(false);
   const items = useMemo(() => Object.entries(qty).filter(([, q]) => q > 0).map(([ticketTypeId, quantity]) => ({ ticketTypeId, quantity })), [qty]);
   const count = items.reduce((a, i) => a + i.quantity, 0);
-  const now = Date.now();
+  const quote = items.length ? fetchedQuote : null;
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
-    if (items.length === 0) {
-      setQuote(null);
-      return;
-    }
+    if (items.length === 0) return;
     const ctrl = new AbortController();
-    setLoading(true);
     const t = setTimeout(async () => {
+      setLoading(true);
       try {
         const res = await fetch("/api/checkout/quote", { method: "POST", signal: ctrl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: event.id, items, promoCode: promo || null }) });
         setQuote(await res.json());

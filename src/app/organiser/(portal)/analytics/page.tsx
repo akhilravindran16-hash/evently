@@ -1,3 +1,4 @@
+import { nowMs } from "@/lib/clock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lock } from "lucide-react";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Analytics" };
 export default async function AnalyticsPage({ searchParams }: PageProps<"/organiser/analytics">) {
   const { organiserId } = await requireOrganiser(["owner", "admin", "staff"]);
   const range = parseRange((await searchParams).range);
-  const days = Number(range), from = new Date(Date.now() - days * 86_400_000);
+  const days = Number(range), from = new Date(nowMs() - days * 86_400_000);
   const plan = await organiserPlan(organiserId);
   const bucket = days > 90 ? "week" : "day";
   const [daily, [funnel], byType] = await Promise.all([

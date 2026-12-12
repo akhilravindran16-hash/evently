@@ -1,3 +1,4 @@
+import { nowMs } from "@/lib/clock";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CalendarDays, Ticket } from "lucide-react";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Accept ticket", robots: { index: fal
 export default async function TransferPage({ params }: PageProps<"/transfer/[token]">) {
   const { token } = await params;
   const x = token.length >= 20 ? await loadTransferByToken(token) : null;
-  const live = x && x.status === "pending" && x.expires_at.getTime() > Date.now();
+  const live = x && x.status === "pending" && x.expires_at.getTime() > nowMs();
   if (!x || !live) {
     return <div className="mx-auto max-w-md px-5 pt-16"><EmptyState icon={<Ticket className="size-6" />} title="This link has expired" body="The transfer was accepted, cancelled or timed out. Ask the sender to send it again." action={<LinkButton href="/">Discover events</LinkButton>} /></div>;
   }

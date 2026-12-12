@@ -22,15 +22,18 @@ export function SearchControls({ categories, trending }: { categories: { slug: s
   const [q, setQ] = useState(sp.get("q") ?? "");
   const [focus, setFocus] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
-  const [suggestions, setSuggestions] = useState<{ title: string; slug: string }[]>([]);
+  const [fetched, setSuggestions] = useState<{ title: string; slug: string }[]>([]);
   const [sheet, setSheet] = useState<null | "date" | "category" | "price" | "more">(null);
   const box = useRef<HTMLDivElement>(null);
+  const suggestions = q.trim().length < 2 ? [] : fetched;
 
   useEffect(() => {
+    // Recent searches live in localStorage, which only exists after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     try { setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]")); } catch { /* ignore */ }
   }, []);
   useEffect(() => {
-    if (q.trim().length < 2) return setSuggestions([]);
+    if (q.trim().length < 2) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => fetch(`/api/search/suggest?q=${encodeURIComponent(q.trim())}`, { signal: ctrl.signal }).then((r) => r.json()).then((d) => setSuggestions(d.results ?? [])).catch(() => {}), 150);
     return () => { clearTimeout(t); ctrl.abort(); };

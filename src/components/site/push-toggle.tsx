@@ -15,9 +15,12 @@ export function PushToggle({ publicKey }: { publicKey: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Browser capability checks can only run after hydration.
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) { setState("unsupported"); return; }
     if (Notification.permission === "denied") { setState("denied"); return; }
     navigator.serviceWorker.getRegistration().then((r) => r?.pushManager.getSubscription()).then((s) => setState(s ? "on" : "off"), () => setState("off"));
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   async function enable() {

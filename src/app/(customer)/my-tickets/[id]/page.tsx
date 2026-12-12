@@ -1,3 +1,4 @@
+import { nowMs } from "@/lib/clock";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/m
   const index = siblings.findIndex((s) => s.id === t.id);
   const svg = t.status === "valid" ? await qrSvg(qrPayload(t.id, t.qr_secret)) : null;
   const pending = await pendingTransfer(t.id);
-  const ended = t.ends_at.getTime() < Date.now();
+  const ended = t.ends_at.getTime() < nowMs();
   const transferBlockedReason = !t.transfers_enabled ? "The organiser has turned off transfers for this event." : t.status !== "valid" ? "Only unused, valid tickets can be transferred." : ended ? "This event has ended." : pending ? `A transfer to ${pending.to_email} is already pending.` : null;
   const canRefund = t.booking_user === v.userId && ["confirmed", "partially_refunded"].includes(t.booking_status) && !ended && t.refund_policy !== "no_refunds";
   const action = sp.action === "wallet" || sp.action === "transfer" ? sp.action : null;
