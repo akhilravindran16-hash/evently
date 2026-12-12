@@ -7,7 +7,6 @@ import { countEvents, dateWindow, getCategories, getCities, listEvents, savedEve
 import { EventCard } from "@/components/events/event-card";
 import { Logo } from "@/components/site/logo";
 import { CityPicker } from "@/components/site/city-picker";
-import { Splash } from "@/components/site/splash";
 import { shortDay } from "@/lib/format";
 import { DiscoverFilters } from "@/components/search/discover-filters";
 import { SectionHeader } from "@/components/ui/card";
@@ -50,7 +49,6 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="flex flex-col">
-      <Splash />
       {/* Hero: matches the app home. Header, city, headline, search, Explore and the featured event. */}
       <section className="relative isolate overflow-hidden md:-mt-16">
         {/* Phones: the singer sits top-right behind the header, fading into the page; desktop: full bleed. */}

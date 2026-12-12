@@ -26,11 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IE" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
-      <head>
-        {/* The mobile splash shows once per browser session: later loads skip it before first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement;if(sessionStorage.getItem('tv_splash'))d.classList.add('splash-seen');else{sessionStorage.setItem('tv_splash','1');setTimeout(function(){d.classList.add('splash-seen')},2000)}}catch(e){}" }} />
-      </head>
+    <html lang="en-IE" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full">
         {children}
         <RegisterServiceWorker />
