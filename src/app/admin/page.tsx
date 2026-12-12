@@ -38,6 +38,19 @@ export default async function AdminOverview({ searchParams }: PageProps<"/admin"
           );
         })}
       </section>
+      <section aria-label="Finance" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {([
+          ["Refunds", c.refunds, "Returned to buyers this period"],
+          ["Chargebacks", c.chargebacks, "Disputed payments opened this period"],
+          ["Organiser liabilities", c.liabilities, "Organisers' share of sales for events still to happen"],
+        ] as const).map(([l, v, note]) => (
+          <div key={l} className="rounded-2xl border border-edge bg-surface p-4">
+            <p className="text-sm text-fg/80">{l}</p>
+            <p className="mt-2 text-xl font-semibold tabular-nums">{amountWhole(v, currency)}</p>
+            <p className="mt-1 text-xs text-muted">{note}</p>
+          </div>
+        ))}
+      </section>
       <section aria-label="Platform revenue">
         <BarChart label="Platform net revenue and processing costs" format={{ currency }} series={["Net revenue", "Processing costs"]} data={series.map((s) => ({ label: shortDay(s.d, "Europe/Dublin"), value: Math.max(0, s.net), value2: s.processing }))} />
       </section>

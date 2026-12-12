@@ -1,16 +1,29 @@
 import "server-only";
 import { sql } from "@/lib/db";
 
-export interface PlatformTotals { gross: number; revenue: number; processing: number; net: number; bookings: number }
+export interface PlatformTotals { gross: number; revenue: number; processing: number; net: number; bookings: number; refunds: number; chargebacks: number; liabilities: number }
 
 async function totals(currency: string, from: Date, to: Date): Promise<PlatformTotals> {
-  const [b] = await sql<{ gross: number; bookings: number }[]>`
-    select coalesce(sum(total_cents), 0)::int as gross, count(*)::int as bookings from bookings
-    where currency = ${currency} and status in ('confirmed','partially_refunded','refunded') and confirmed_at >= ${from} and confirmed_at < ${to}`;
-  const [c] = await sql<{ revenue: number; processing: number }[]>`
-    select coalesce(sum(commission_cents), 0)::int as revenue, coalesce(sum(processing_cents), 0)::int as processing from platform_commissions
-    where currency = ${currency} and created_at >= ${from} and created_at < ${to}`;
-  return { gross: b.gross, bookings: b.bookings, revenue: c.revenue, processing: c.processing, net: c.revenue - c.processing };
+  const [[b], [c], [r], [d], [l]] = await Promise.all([
+    sql<{ gross: number; bookings: number }[]>`
+      select coalesce(sum(total_cents), 0)::int as gross, count(*)::int as bookings from bookings
+      where currency = ${currency} and status in ('confirmed','partially_refunded','refunded') and confirmed_at >= ${from} and confirmed_at < ${to}`,
+    // The commission ledger already carries negative rows for refunded commission.
+    sql<{ revenue: number; processing: number }[]>`
+      select coalesce(sum(commission_cents), 0)::int as revenue, coalesce(sum(processing_cents), 0)::int as processing from platform_commissions
+      where currency = ${currency} and created_at >= ${from} and created_at < ${to}`,
+    sql<{ refunds: number }[]>`
+      select coalesce(sum(r.amount_cents), 0)::int as refunds from refunds r join bookings b on b.id = r.booking_id
+      where b.currency = ${currency} and r.status in ('approved', 'processing', 'succeeded') and r.created_at >= ${from} and r.created_at < ${to}`,
+    sql<{ chargebacks: number }[]>`
+      select coalesce(sum(amount_cents), 0)::int as chargebacks from disputes where currency = ${currency} and created_at >= ${from} and created_at < ${to}`,
+    // Organisers' share of sales for events that haven't happened yet: what would be owed back to buyers if they were cancelled.
+    sql<{ liabilities: number }[]>`
+      select coalesce(sum(b.organiser_net_cents - (select coalesce(sum(x.organiser_reversal_cents), 0) from refunds x where x.booking_id = b.id and x.status in ('approved', 'processing', 'succeeded'))), 0)::int as liabilities
+      from bookings b join events e on e.id = b.event_id
+      where b.currency = ${currency} and b.status in ('confirmed', 'partially_refunded') and e.ends_at > now() and e.status <> 'cancelled'`,
+  ]);
+  return { gross: b.gross, bookings: b.bookings, revenue: c.revenue, processing: c.processing, net: c.revenue - c.processing, refunds: r.refunds, chargebacks: d.chargebacks, liabilities: l.liabilities };
 }
 
 export async function platformOverview(currency: string, days: number) {

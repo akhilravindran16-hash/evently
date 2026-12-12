@@ -6,9 +6,11 @@ const nav: NavItem[] = [
   { href: "/admin/events", label: "Events", icon: "events" },
   { href: "/admin/organisers", label: "Organisers", icon: "organisers" },
   { href: "/admin/customers", label: "Customers", icon: "customers" },
+  { href: "/admin/bookings", label: "Bookings", icon: "bookings" },
   { href: "/admin/transactions", label: "Transactions", icon: "transactions" },
   { href: "/admin/commissions", label: "Commissions", icon: "commissions" },
   { href: "/admin/payouts", label: "Payouts", icon: "payouts" },
+  { href: "/admin/refunds", label: "Refunds", icon: "refunds" },
   { href: "/admin/reports", label: "Reports", icon: "reports" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];

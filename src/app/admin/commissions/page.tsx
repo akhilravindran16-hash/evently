@@ -10,6 +10,10 @@ import { EditFeeButton, NewFeeConfigButton } from "@/components/admin/fee-forms"
 import { PlansAdmin } from "@/components/admin/plans-admin";
 import { toggleFeeConfig } from "@/app/actions/admin-fees";
 
+const bearerLabel = { customer: "Buyer-paid", organiser: "Organiser-paid", platform: "Platform-absorbed" } as const;
+const feeType = (c: { exempt: boolean; percent_bps: number; fixed_cents: number }) =>
+  c.exempt || (c.percent_bps === 0 && c.fixed_cents === 0) ? "Zero fee" : c.percent_bps && c.fixed_cents ? "Percentage + fixed" : c.percent_bps ? "Percentage" : "Fixed";
+
 export const metadata: Metadata = { title: "Commissions" };
 
 interface Cfg { id: string; name: string; scope: "global" | "country" | "organiser" | "event" | "promotional"; country: string | null; organiser: string | null; event: string | null; starts_at: Date | null; ends_at: Date | null; active: boolean;
@@ -37,7 +41,7 @@ export default async function CommissionsPage({ searchParams }: PageProps<"/admi
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><h1 className="text-[28px] font-semibold tracking-tight">Commissions</h1><p className="mt-1 text-muted">Most specific rule wins: event, organiser, promotion, country, then global.</p></div>
+        <div><h1 className="text-[28px] font-semibold tracking-tight">Commissions</h1><p className="mt-1 text-muted">Most specific rule wins: event, organiser, promotion, country, then global. Every change creates a new version; past bookings keep the fee they were sold with.</p></div>
         {canEdit && tab === "rules" ? <NewFeeConfigButton countries={countries} /> : null}
       </div>
       <LinkTabs className="max-w-xl" active={tab} tabs={[{ key: "rules", label: "Fee rules", href: "/admin/commissions" }, { key: "calculator", label: "Calculator", href: "/admin/commissions?tab=calculator" }, { key: "plans", label: "Plans", href: "/admin/commissions?tab=plans" }, { key: "ledger", label: "Ledger", href: "/admin/commissions?tab=ledger" }]} />
@@ -50,7 +54,7 @@ export default async function CommissionsPage({ searchParams }: PageProps<"/admi
               <li key={c.id} className={c.active ? "rounded-card bg-surface p-5" : "rounded-card bg-surface/50 p-5 opacity-60"}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2"><p className="text-lg font-semibold">{c.name}</p><Badge tone="violet" className="capitalize">{c.scope}</Badge>{!c.active ? <Badge>Inactive</Badge> : null}<span className="text-sm text-muted">v{c.version} · {c.bookings} bookings</span></div>
+                    <div className="flex flex-wrap items-center gap-2"><p className="text-lg font-semibold">{c.name}</p><Badge tone="violet" className="capitalize">{c.scope}</Badge><Badge>{feeType(c)}</Badge><Badge tone={c.fee_bearer === "customer" ? "success" : "warning"}>{bearerLabel[c.fee_bearer]}</Badge>{!c.active ? <Badge>Inactive</Badge> : null}<span className="text-sm text-muted">v{c.version} · {c.bookings} bookings</span></div>
                     <p className="text-sm text-muted">{target}{c.starts_at || c.ends_at ? ` · ${c.starts_at?.toLocaleDateString("en-IE") ?? "now"} → ${c.ends_at?.toLocaleDateString("en-IE") ?? "open"}` : ""}</p>
                   </div>
                   {canEdit ? <div className="flex items-center gap-4">
@@ -61,7 +65,7 @@ export default async function CommissionsPage({ searchParams }: PageProps<"/admi
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
                   <div><dt className="text-muted">Commission</dt><dd className="font-medium">{c.exempt ? "Exempt" : `${c.percent_bps / 100}% + ${amount(c.fixed_cents, cur)}`}</dd></div>
                   <div><dt className="text-muted">Min / max per ticket</dt><dd className="font-medium">{c.min_cents != null ? amount(c.min_cents, cur) : "–"} / {c.max_cents != null ? amount(c.max_cents, cur) : "–"}</dd></div>
-                  <div><dt className="text-muted">Paid by</dt><dd className="font-medium capitalize">{c.fee_bearer}</dd></div>
+                  <div><dt className="text-muted">Paid by</dt><dd className="font-medium">{bearerLabel[c.fee_bearer]}</dd></div>
                   <div><dt className="text-muted">VAT on fee</dt><dd className="font-medium">{c.tax_rate_bps / 100}%</dd></div>
                   <div><dt className="text-muted">Processing est.</dt><dd className="font-medium">{c.processing_percent_bps / 100}% + {amount(c.processing_fixed_cents, cur)}</dd></div>
                 </dl>
