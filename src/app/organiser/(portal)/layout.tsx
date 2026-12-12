@@ -6,10 +6,14 @@ import { PortalShell, type NavItem } from "@/components/portal/shell";
 import { Notice } from "@/components/ui/states";
 
 const nav: NavItem[] = [
-  { href: "/organiser", label: "Home", icon: "home", exact: true },
+  { href: "/organiser", label: "Overview", icon: "overview", exact: true },
   { href: "/organiser/events", label: "Events", icon: "events" },
+  { href: "/organiser/events/new", label: "Create event", icon: "create" },
+  { href: "/organiser/tickets", label: "Tickets", icon: "tickets" },
   { href: "/organiser/attendees", label: "Attendees", icon: "attendees" },
-  { href: "/organiser/finance", label: "Sales & Payouts", icon: "sales" },
+  { href: "/organiser/seating", label: "Seating", icon: "seating" },
+  { href: "/organiser/sales", label: "Sales", icon: "sales" },
+  { href: "/organiser/finance", label: "Payouts", icon: "payouts" },
   { href: "/organiser/analytics", label: "Analytics", icon: "analytics" },
   { href: "/organiser/team", label: "Team", icon: "team" },
   { href: "/organiser/settings", label: "Settings", icon: "settings" },
@@ -21,7 +25,7 @@ export default async function OrganiserLayout({ children }: LayoutProps<"/organi
     select o.status, o.status_reason, p.code as plan_code,
       (select count(*) from notifications n where n.organiser_id = o.id and n.audience = 'organiser' and n.read_at is null)::int as unread
     from organisers o left join subscription_plans p on p.id = o.plan_id where o.id = ${organiserId}`;
-  const items = role === "scanner" ? [{ href: "/organiser/scan", label: "Scan tickets", icon: "scan" as const }] : [...nav.slice(0, 3), { href: "/organiser/scan", label: "Scan tickets", icon: "scan" as const }, ...nav.slice(3)];
+  const items = role === "scanner" ? [{ href: "/organiser/scan", label: "Scan tickets", icon: "scan" as const }] : [...nav.slice(0, 5), { href: "/organiser/scan", label: "Scan tickets", icon: "scan" as const }, ...nav.slice(5)];
   const footer = o.plan_code === "free" || !o.plan_code ? (
     <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-4">
       <p className="font-semibold">Upgrade to Pro</p>

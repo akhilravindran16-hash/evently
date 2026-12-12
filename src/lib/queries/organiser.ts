@@ -3,7 +3,7 @@ import { sql } from "@/lib/db";
 
 const paid = sql`b.status in ('confirmed', 'partially_refunded')`;
 
-export interface PeriodTotals { tickets: number; gross: number; earnings: number; orders: number; refunds: number }
+export interface PeriodTotals { tickets: number; gross: number; earnings: number; orders: number; refunds: number; feesYouPaid: number; buyerFees: number; processing: number }
 
 async function totals(organiserId: string, from: Date, to: Date): Promise<PeriodTotals> {
   const [r] = await sql<PeriodTotals[]>`
@@ -11,7 +11,10 @@ async function totals(organiserId: string, from: Date, to: Date): Promise<Period
            coalesce(sum(b.subtotal_cents - b.discount_cents), 0)::int as gross,
            coalesce(sum(b.organiser_net_cents), 0)::int as earnings,
            count(*)::int as orders,
-           coalesce(sum(b.refunded_cents), 0)::int as refunds
+           coalesce(sum(b.refunded_cents), 0)::int as refunds,
+           coalesce(sum(case when b.fee_snapshot->'rule'->>'bearer' = 'organiser' then b.platform_fee_cents + b.platform_fee_tax_cents else 0 end), 0)::int as "feesYouPaid",
+           coalesce(sum(b.customer_fee_cents), 0)::int as "buyerFees",
+           coalesce(sum(coalesce(b.processing_fee_actual_cents, b.processing_fee_estimate_cents)), 0)::int as processing
     from bookings b where b.organiser_id = ${organiserId} and ${paid} and b.confirmed_at >= ${from} and b.confirmed_at < ${to}`;
   return r;
 }
@@ -68,4 +71,14 @@ export async function organiserPlan(organiserId: string): Promise<OrgPlan> {
            coalesce(p.advanced_analytics, false) as advanced_analytics, coalesce(p.marketing_tools, false) as marketing_tools, coalesce(p.custom_branding, false) as custom_branding
     from organisers o left join subscription_plans p on p.id = o.plan_id where o.id = ${organiserId}`;
   return p;
+}
+
+/** Upcoming events and the tickets still on sale across them. */
+export async function organiserCapacity(organiserId: string) {
+  const [r] = await sql<{ events: number; remaining: number; total: number; sold: number }[]>`
+    select count(distinct e.id)::int as events, coalesce(sum(greatest(i.total - i.sold - i.held, 0)), 0)::int as remaining,
+           coalesce(sum(i.total), 0)::int as total, coalesce(sum(i.sold), 0)::int as sold
+    from events e left join ticket_types t on t.event_id = e.id and t.active left join ticket_inventory i on i.ticket_type_id = t.id
+    where e.organiser_id = ${organiserId} and e.status in ('published', 'scheduled') and e.ends_at >= now()`;
+  return r;
 }

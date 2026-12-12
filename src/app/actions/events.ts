@@ -194,7 +194,7 @@ export async function cancelEventAction(_: StepResult, form: FormData): Promise<
       try { await refundWholeBooking(b.id, { reason: "event_cancelled", actorId: viewer.userId, includeFees: true, statusAfter: "cancelled" }); } catch (err) { failed++; console.error("cancel refund failed", b.id, err); }
     }
     revalidatePath("/");
-    return { ok: true, message: failed ? `Event cancelled. ${failed} refund(s) need attention: see Sales & Payouts.` : `Event cancelled and ${bookings.length} booking(s) refunded or cancelled.` };
+    return { ok: true, message: failed ? `Event cancelled. ${failed} refund(s) need attention: see Sales.` : `Event cancelled and ${bookings.length} booking(s) refunded or cancelled.` };
   } catch (e) { return fail(e); }
 }
 

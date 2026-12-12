@@ -8,7 +8,7 @@ import { amount } from "@/lib/format";
 import { Badge } from "@/components/ui/card";
 import { EmptyState, Notice } from "@/components/ui/states";
 
-export const metadata: Metadata = { title: "Sales & Payouts" };
+export const metadata: Metadata = { title: "Payouts" };
 
 const errors: Record<string, string> = {
   stripe_not_configured: "Payments aren't connected on this TIVIO.ie deployment yet. The platform team needs to add the Stripe keys before you can set up payouts.",
@@ -34,16 +34,11 @@ export default async function FinancePage({ searchParams }: PageProps<"/organise
     from bookings where organiser_id = ${organiserId} and status in ('confirmed', 'partially_refunded', 'refunded')`;
   const payouts = await sql<{ id: string; amount_cents: number; currency: string; status: string; arrival_date: Date | null; created_at: Date }[]>`
     select id, amount_cents, currency, status, arrival_date, created_at from payouts where organiser_id = ${organiserId} order by created_at desc limit 20`;
-  const recent = await sql<{ reference: string; title: string; total_cents: number; organiser_net_cents: number; refunded_cents: number; currency: string; status: string; confirmed_at: Date; reversed: number }[]>`
-    select b.reference, e.title, b.total_cents, b.organiser_net_cents, b.refunded_cents, b.currency, b.status, b.confirmed_at,
-           (select coalesce(sum(r.organiser_reversal_cents), 0) from refunds r where r.booking_id = b.id and r.status in ('approved', 'processing', 'succeeded'))::int as reversed
-    from bookings b join events e on e.id = b.event_id where b.organiser_id = ${organiserId} and b.status in ('confirmed','partially_refunded','refunded') and b.total_cents > 0
-    order by b.confirmed_at desc limit 25`;
   const ready = acct?.transfers_status === "active";
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[28px] font-semibold tracking-tight">Sales & Payouts</h1>
+        <div><h1 className="text-[28px] font-semibold tracking-tight">Payouts</h1><p className="mt-1 text-muted">Ticket money goes to your connected Stripe account, and Stripe pays it out to your bank.</p></div>
         <a href="/api/organiser/statement" className="flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-medium hover:bg-raised"><Download className="size-4" />Statement CSV</a>
       </div>
       {typeof sp.error === "string" && errors[sp.error] ? <Notice tone="danger">{errors[sp.error]}</Notice> : null}
@@ -75,22 +70,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/organise
           </ul>
         )}
       </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Recent sales</h2>
-        {recent.length === 0 ? <EmptyState title="No paid sales yet" /> : (
-          <div className="overflow-x-auto rounded-card bg-surface">
-            <table className="w-full min-w-[620px] text-left text-sm">
-              <thead className="text-muted"><tr className="border-b border-white/8"><th className="p-4 font-normal">Booking</th><th className="font-normal">Event</th><th className="font-normal">Buyer paid</th><th className="font-normal">You receive</th><th className="pr-4 font-normal">Date</th></tr></thead>
-              <tbody>{recent.map((r) => (
-                <tr key={r.reference} className="border-b border-white/5 last:border-0">
-                  <td className="p-4 font-mono text-xs">{r.reference}{r.refunded_cents ? <Badge tone="warning" className="ml-2 font-sans">Refunded {amount(r.refunded_cents, r.currency)}</Badge> : null}</td>
-                  <td>{r.title}</td><td className="tabular-nums">{amount(r.total_cents, r.currency)}</td><td className="tabular-nums">{amount(r.organiser_net_cents - r.reversed, r.currency)}</td>
-                  <td className="pr-4 text-muted">{r.confirmed_at.toLocaleDateString("en-IE", { day: "numeric", month: "short" })}</td>
-                </tr>))}</tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <p className="text-sm text-muted">Looking for orders? See <a href="/organiser/sales" className="text-accent">Sales</a>.</p>
     </div>
   );
 }

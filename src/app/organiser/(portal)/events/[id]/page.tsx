@@ -2,7 +2,7 @@ import { nowMs } from "@/lib/clock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink, Pencil, ScanLine, Users } from "lucide-react";
+import { ExternalLink, Pencil, ScanLine, Users, Armchair } from "lucide-react";
 import { sql } from "@/lib/db";
 import { requireOrganiser } from "@/lib/auth/session";
 import { UserError } from "@/lib/errors";
@@ -53,6 +53,7 @@ export default async function OrganiserEventPage({ params, searchParams }: PageP
           <p className="mt-1 text-muted">{formatEventRange(e.starts_at, e.ends_at, e.timezone)} · {e.location_type === "online" ? "Online" : e.city}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href={`/organiser/events/${id}/seating`} className="flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-medium hover:bg-raised"><Armchair className="size-4" />Seating</Link>
           <Link href={`/organiser/events/${id}/edit`} className="flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-medium hover:bg-raised"><Pencil className="size-4" />Edit</Link>
           <Link href={`/organiser/attendees?event=${id}`} className="flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-medium hover:bg-raised"><Users className="size-4" />Attendees</Link>
           <Link href={`/organiser/scan?event=${id}`} className="flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-ink"><ScanLine className="size-4" />Scan</Link>

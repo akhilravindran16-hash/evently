@@ -13,7 +13,10 @@ export interface NavItem { href: string; label: string; icon: NavIconName; exact
 export function PortalShell({ role, nav, footer, topRight, children }: { role: string; nav: NavItem[]; footer?: ReactNode; topRight?: ReactNode; children: ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const active = (n: NavItem) => (n.exact ? path === n.href : path === n.href || path.startsWith(n.href + "/"));
+  const matches = (n: NavItem) => (n.exact ? path === n.href : path === n.href || path.startsWith(n.href + "/"));
+  // The most specific match wins, so "Create event" lights up instead of "Events" on its page.
+  const best = nav.filter(matches).sort((a, b) => b.href.length - a.href.length)[0];
+  const active = (n: NavItem) => best?.href === n.href;
   const links = (
     <nav className="flex flex-col gap-1">
       {nav.map((n) => (
