@@ -37,7 +37,7 @@ function venueLine(e: Pick<EventCardData, "location_type" | "location_name" | "c
 export function EventCard({ event: e, saved, className, priority, sizes, compact }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean; sizes?: string; compact?: boolean }) {
   const avail = availability(e);
   return (
-    <article className={cn("group relative flex flex-col", className)}>
+    <article className={cn("group relative flex flex-col transition active:scale-[0.98] active:opacity-80", className)}>
       <div className={cn("relative overflow-hidden bg-raised ring-1 ring-edge transition duration-300 group-hover:ring-white/15", compact ? "aspect-square rounded-xl md:aspect-[4/3] md:rounded-media" : "aspect-[4/3] rounded-media")}>
         {e.cover_image_url ? (
           <Image src={e.cover_image_url} alt="" fill sizes={sizes ?? "(max-width: 768px) 72vw, (max-width: 1280px) 33vw, 300px"} priority={priority}
