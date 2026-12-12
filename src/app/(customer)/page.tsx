@@ -7,6 +7,7 @@ import { countEvents, dateWindow, getCategories, getCities, listEvents, savedEve
 import { EventCard, FeaturedTile } from "@/components/events/event-card";
 import { Logo } from "@/components/site/logo";
 import { CityPicker } from "@/components/site/city-picker";
+import { GetAppButton } from "@/components/site/get-app-button";
 import { shortDay } from "@/lib/format";
 import { DiscoverFilters } from "@/components/search/discover-filters";
 import { SectionHeader } from "@/components/ui/card";
@@ -61,11 +62,12 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
           <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-ink to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink to-transparent" />
         </div>
-        <div className="page flex items-center justify-between gap-3 pt-[calc(var(--safe-top)+10px)]">
-          <Logo size="md" className="[&_img]:!h-[26px]" />
-          <div className="flex items-center gap-1">
-            <CityPicker city={city} cities={cityNames} className="h-8 bg-black/45 px-3 text-[13px]" />
-            <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-9 items-center justify-center"><Bell className="size-5" /></Link>
+        <div className="page flex items-center justify-between gap-2 pt-[calc(var(--safe-top)+10px)]">
+          <Logo size="md" className="shrink-0 [&_img]:!h-[22px]" />
+          <div className="flex min-w-0 items-center gap-1">
+            <GetAppButton />
+            <CityPicker city={city} cities={cityNames} className="h-8 gap-1 bg-black/45 px-2.5 text-[12px] [&>svg]:size-3.5 [&>svg:last-child]:hidden min-[380px]:[&>svg:last-child]:block" />
+            <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-8 shrink-0 items-center justify-center"><Bell className="size-5" /></Link>
           </div>
         </div>
         <div className="page flex flex-col gap-2.5 pt-14 pb-3">
