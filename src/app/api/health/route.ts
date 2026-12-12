@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { resolveDatabaseUrl, sql } from "@/lib/db";
+import { sql } from "@/lib/db";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 function dbMode() {
   try {
-    const u = new URL(resolveDatabaseUrl(process.env.DATABASE_URL ?? ""));
+    const u = new URL(process.env.DATABASE_URL ?? "");
     return u.hostname.includes("pooler.supabase.com") ? (u.port === "6543" ? "transaction-pooler" : "session-pooler") : "direct";
   } catch {
     return null;
