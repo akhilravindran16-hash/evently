@@ -16,8 +16,10 @@ to keep latency low and data in the EU.
 5. Auth > Providers: Email (magic link and password). Optional Google OAuth.
 6. Auth > SMTP: use Resend's SMTP so auth emails come from your domain.
 7. Storage: the `media` bucket is created by migration `..._storage.sql`.
-8. Copy the project URL, anon key, service role key and the **transaction pooler**
-   connection string (port 6543, `?sslmode=require`) into Vercel.
+8. Copy the project URL, anon key, service role key and the **session pooler**
+   connection string (port 5432, `?sslmode=require`) into Vercel. A transaction
+   pooler URL (6543) also works: the app switches it to session mode, because
+   parallel queries stall in transaction mode. Check `/api/health?n=10` after deploying.
 
 ## 2. Stripe
 
