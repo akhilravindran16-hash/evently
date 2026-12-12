@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ArrowRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Drama, Laugh, MapPin, MicVocal, PartyPopper, Search } from "lucide-react";
+import { ArrowRight, Bell, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { getViewer } from "@/lib/auth/session";
 import { countEvents, dateWindow, getCategories, getCities, listEvents, savedEventIds, type EventFilters } from "@/lib/queries/events";
 import { EventCard, FeaturedTile } from "@/components/events/event-card";
@@ -9,7 +9,6 @@ import { Logo } from "@/components/site/logo";
 import { CityPicker } from "@/components/site/city-picker";
 import { shortDay } from "@/lib/format";
 import { DiscoverFilters } from "@/components/search/discover-filters";
-import { WHEN } from "@/lib/filter-options";
 import { SectionHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { LinkButton } from "@/components/ui/button";
@@ -18,12 +17,6 @@ import { LinkButton } from "@/components/ui/button";
 const ux = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
 const HERO = "1596807323443-a1528e2cd0ec";
 const PAGE_SIZE = 12;
-const TILES = [
-  { slug: "concerts", sub: "Live music & performances", icon: MicVocal, img: "1516450360452-9312f5e86fc7" },
-  { slug: "theatre", sub: "Plays & stage productions", icon: Drama, img: "1503095396549-807759245b35" },
-  { slug: "comedy", sub: "Stand-up & comedy nights", icon: Laugh, img: "1527224857830-43a7acc85260" },
-  { slug: "festivals", sub: "Festivals & special events", icon: PartyPopper, img: "1533174072545-7a4b6ad7a6c3" },
-];
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
 
 export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
@@ -57,7 +50,6 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
     return `/${qs ? `?${qs}` : ""}#discover`;
   };
 
-  const whenOpts = WHEN.filter((o) => o.v);
   return (
     <div className="flex flex-col">
       {/* Phones: compact hero so "Coming up" shows on the first screen. */}
@@ -104,44 +96,13 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
           <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />
         </div>
-        <div className="page flex flex-col gap-5 pt-14 pb-12 lg:pt-16">
+        <div className="page flex flex-col gap-5 pt-14 pb-14 lg:pt-20 lg:pb-16">
           <p className="flex items-center gap-3 text-[13px] font-semibold tracking-[0.14em] uppercase"><span className="h-px w-8 bg-accent" />Exciting events in Ireland</p>
           <h1 className="text-[3rem] leading-[1.02] font-bold tracking-[-0.035em] lg:text-[3.5rem]">Discover Exciting<br /><span className="text-accent">Live Events</span> in Ireland</h1>
           <p className="max-w-md text-lg leading-snug text-fg/85">Concerts, comedy, theatre and festivals from the best performers, all in one place.</p>
-          <form action="/events" role="search" className="mt-2 flex h-14 max-w-3xl items-center rounded-control bg-fg p-1.5 text-ink shadow-float">
-            <label className="flex h-full min-w-0 flex-1 items-center gap-3 px-3">
-              <Search className="size-5 shrink-0" aria-hidden />
-              <input name="q" aria-label="Search events, artists or venues" placeholder="Search events, artists or venues..." className="h-full w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-[#666]" />
-            </label>
-            <label className="relative flex h-full items-center gap-2 border-l border-black/10 px-4">
-              <MapPin className="size-[18px]" aria-hidden />
-              <select name="city" aria-label="City" defaultValue={city} className="h-full appearance-none bg-transparent pr-6 text-[15px] outline-none">
-                {cityNames.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 size-4" aria-hidden />
-            </label>
-            <label className="relative flex h-full items-center gap-2 border-l border-black/10 px-4">
-              <CalendarDays className="size-[18px]" aria-hidden />
-              <select name="when" aria-label="Date" defaultValue="" className="h-full appearance-none bg-transparent pr-6 text-[15px] outline-none">
-                <option value="">All Dates</option>
-                {whenOpts.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 size-4" aria-hidden />
-            </label>
-            <button className="flex h-full shrink-0 items-center gap-2 rounded-[12px] bg-accent px-5 text-[15px] font-semibold text-accent-ink transition hover:brightness-105">Find Events <ArrowRight className="size-[18px]" /></button>
-          </form>
         </div>
       </section>
       <div className="page hidden flex-col gap-12 pb-4 md:flex">
-        <nav aria-label="Categories" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {TILES.filter((t) => categories.some((c) => c.slug === t.slug)).map((t) => (
-            <Link key={t.slug} href={`/events?category=${t.slug}`} className="group relative isolate flex h-[92px] items-center gap-4 overflow-hidden rounded-card border border-edge bg-surface px-5 transition hover:border-white/25">
-              <Image src={ux(t.img, 400)} alt="" fill sizes="200px" className="-z-10 object-cover object-center opacity-70 [mask-image:linear-gradient(to_right,transparent_35%,black_90%)] transition duration-500 group-hover:scale-105" />
-              <t.icon className="size-8 shrink-0 text-fg" strokeWidth={1.6} aria-hidden />
-              <span><span className="block text-[18px] font-semibold">{categories.find((c) => c.slug === t.slug)?.name}</span><span className="block text-[13px] text-fg/75">{t.sub}</span></span>
-            </Link>
-          ))}
-        </nav>
         {featured.length ? (
           <section className="flex flex-col gap-5" aria-label="Featured events">
             <div className="flex items-end justify-between">
