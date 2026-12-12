@@ -30,7 +30,7 @@ export function QuickCreate({ categories, venues, defaultCategory }: { categorie
   const [type, setType] = useState<"general_admission" | "reserved">("general_admission");
   return (
     <form action={act} className="flex flex-col gap-4">
-      <Field label="Event Title *" htmlFor="title" error={err.title}><Input id="title" name="title" required maxLength={140} placeholder="Indian Music Concert" /></Field>
+      <Field label="Event Title *" htmlFor="title" error={err.title}><Input id="title" name="title" required maxLength={140} placeholder="Live Music Concert" /></Field>
       <Field label="Category *" htmlFor="categoryId" error={err.categoryId}>
         <Select id="categoryId" name="categoryId" required defaultValue={defaultCategory ?? ""}>
           <option value="" disabled>Choose a category</option>

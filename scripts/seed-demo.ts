@@ -93,7 +93,7 @@ export const PHOTOS = {
 };
 const P = PHOTOS;
 
-// Showcase events: Indian live entertainment in Ireland. Every act and venue here is
+// Showcase events: live entertainment in Ireland. Every act and venue here is
 // fictional, so no listing can be mistaken for a real show.
 const events: E[] = [
   { slug: "arjun-menon-live-in-concert", title: "Arjun Menon Live in Concert", summary: "An unforgettable evening with Arjun Menon, featuring his greatest hits and a sensational live orchestra.", cat: "concerts", org: 0, days: 8, hour: 19, hours: 3, featured: 1,
@@ -185,9 +185,9 @@ async function main() {
   const [free] = await sql<{ id: string }[]>`select id from subscription_plans where code = 'free'`;
   const [pro] = await sql<{ id: string }[]>`select id from subscription_plans where code = 'pro'`;
   const orgDefs = [
-    { slug: "skyline-sound", name: "Desi Beats Ireland", kind: "business", owner: alex, country: "IE", bio: "Big-stage Indian concerts in Dublin.", plan: free.id },
-    { slug: "maker-collective", name: "Rangmanch Theatre Company", kind: "business", owner: maya, country: "IE", bio: "Indian drama and classical dance on Irish stages.", plan: free.id },
-    { slug: "cian-hosts", name: "Masala Live", kind: "business", owner: cian, country: "IE", bio: "Comedy, tribute nights and sport for the Indian community in Ireland.", plan: free.id },
+    { slug: "skyline-sound", name: "Desi Beats Ireland", kind: "business", owner: alex, country: "IE", bio: "Big-stage concerts in Dublin.", plan: free.id },
+    { slug: "maker-collective", name: "Rangmanch Theatre Company", kind: "business", owner: maya, country: "IE", bio: "Drama and classical dance on Irish stages.", plan: free.id },
+    { slug: "cian-hosts", name: "Masala Live", kind: "business", owner: cian, country: "IE", bio: "Comedy, tribute nights and sport across Ireland.", plan: free.id },
     { slug: "northern-lights-events", name: "Utsav Events", kind: "business", owner: priya, country: "GB", bio: "Festivals and Bollywood nights in Cork and Belfast.", plan: pro.id },
   ];
   const orgIds: string[] = [];

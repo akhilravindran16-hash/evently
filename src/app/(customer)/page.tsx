@@ -65,8 +65,8 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
         </div>
         <div className="page flex flex-col gap-3 pt-3 pb-5 md:gap-6 md:pt-32 md:pb-16">
           <CityPicker city={city} cities={cityNames} className="h-8 self-start bg-black/45 px-3 text-[13px]" />
-          <h1 className="mt-4 max-w-[10ch] text-[1.9rem] leading-[1.02] font-bold tracking-[-0.035em] md:mt-6 md:text-hero">Indian Events in Ireland</h1>
-          <p className="max-w-[30ch] text-[14px] leading-snug text-fg/85 md:max-w-md md:text-xl">Concerts, dramas and cultural shows from leading Indian artists.</p>
+          <h1 className="mt-4 max-w-[10ch] text-[1.9rem] leading-[1.02] font-bold tracking-[-0.035em] md:mt-6 md:text-hero">Exciting Events in Ireland</h1>
+          <p className="max-w-[30ch] text-[14px] leading-snug text-fg/85 md:max-w-md md:text-xl">Concerts, comedy, theatre and festivals, all in one place.</p>
           <form action="/events" role="search" className="flex w-full max-w-xl flex-col gap-3 md:mt-2">
             <label className="flex h-11 items-center gap-3 rounded-control bg-fg px-4 text-ink">
               <Search className="size-5 text-ink" aria-hidden />
