@@ -8,7 +8,7 @@ import { sql } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getViewer } from "@/lib/auth/session";
 import { getEventBySlug, getEventImages, getTicketTypes, listEvents, savedEventIds } from "@/lib/queries/events";
-import { formatEventRange, formatLongDate, money } from "@/lib/format";
+import { formatEventRange, formatLongDate, money, refundCopy } from "@/lib/format";
 import { Badge, Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { Carousel, EventCard, availability } from "@/components/events/event-card";
@@ -18,12 +18,6 @@ import { ShareButton } from "@/components/events/share-button";
 import { LazyMap } from "@/components/events/lazy-map";
 import { WaitlistForm } from "@/components/events/waitlist-form";
 
-const refundCopy: Record<string, string> = {
-  no_refunds: "No refunds unless the event is cancelled.",
-  until_7_days: "Refunds available up to 7 days before the event.",
-  until_24_hours: "Refunds available up to 24 hours before the event.",
-  any_time: "Refunds available any time before the event starts.",
-};
 
 export async function generateMetadata({ params }: PageProps<"/event/[slug]">): Promise<Metadata> {
   const { slug } = await params;

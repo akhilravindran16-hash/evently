@@ -41,7 +41,7 @@ export async function BookingTicketCard({ tickets, actions = true }: { tickets: 
               </div>
               <p className="font-medium tracking-wide">{t.booking_reference}</p>
               <p className="text-xs text-muted">
-                {tickets.length > 1 ? `Ticket ${i + 1} of ${tickets.length} · ` : ""}{t.holder_name}{t.seat ? ` · ${t.seat}` : ""}
+                {tickets.length > 1 ? `${i + 1} of ${tickets.length}` : ""}{t.seat ? ` · ${t.seat}` : ""}
                 {t.status !== "valid" ? <Badge tone={t.status === "checked_in" ? "accent" : "danger"} className="ml-2 capitalize">{t.status.replace("_", " ")}</Badge> : null}
               </p>
             </div>

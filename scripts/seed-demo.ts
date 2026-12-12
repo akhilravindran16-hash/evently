@@ -108,6 +108,9 @@ async function main() {
   const cian = await user("cian@evently.test", "Cian Walsh");
   const priya = await user("priya@evently.test", "Priya Shah");
   const customer = await user("sam@evently.test", "Sam Murphy");
+  // Sam holds tickets for a handful of events, like a real customer.
+  const samBought = new Set<string>();
+  const samEvents = new Set(["rooftop-sessions", "comedy-cellar", "jazz-in-the-courtyard", "belfast-techno-warehouse"]);
   for (const [id, name] of [[admin, "Platform Admin"], [alex, "Alex Byrne"], [maya, "Maya Okafor"], [cian, "Cian Walsh"], [priya, "Priya Shah"], [customer, "Sam Murphy"]]) {
     await sql`update profiles set full_name = ${name}, country = 'IE' where id = ${id}`;
   }
@@ -176,7 +179,7 @@ async function main() {
         remaining -= q;
         n++;
         const fees = calculateFees({ currency: e.currency ?? "EUR", lines: [{ ticketTypeId: tt.id, name: t.name, unitPriceCents: t.price, quantity: q }], rule });
-        const buyer = n % 7 === 0 ? customer : null;
+        const buyer = n === 3 && !samBought.has(e.slug) && samEvents.has(e.slug) ? (samBought.add(e.slug), customer) : null;
         const email = buyer ? "sam@evently.test" : `guest${n}.${e.slug}@example.com`;
         const created = new Date(Date.now() - Math.random() * 30 * day);
         const [b] = await sql<{ id: string }[]>`

@@ -32,3 +32,10 @@ export function money(cents: number, currency = "EUR") {
 export function moneyExact(cents: number, currency = "EUR") {
   return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(cents / 100);
 }
+
+export const refundCopy: Record<string, string> = {
+  no_refunds: "No refunds unless the event is cancelled.",
+  until_7_days: "Refunds available up to 7 days before the event.",
+  until_24_hours: "Refunds available up to 24 hours before the event.",
+  any_time: "Refunds available any time before the event starts.",
+};

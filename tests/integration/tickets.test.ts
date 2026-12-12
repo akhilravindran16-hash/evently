@@ -65,3 +65,28 @@ describe("QR tickets and check-in", () => {
     expect((await checkInTicket({ eventId, scannedBy: scanner, input: old })).result).toBe("invalid");
   });
 });
+
+describe("ticket transfers", () => {
+  it("moves a ticket to the recipient and invalidates the sender's QR", async () => {
+    const { createTransfer, acceptTransfer } = await import("@/lib/tickets/transfer");
+    const fromEmail = `from-${uniq()}@example.com`, toEmail = `to-${uniq()}@example.com`;
+    const from = await createUser(fromEmail), to = await createUser(toEmail), stranger = await createUser(`x-${uniq()}@example.com`);
+    const { eventId, ticketTypeIds } = await createEvent(organiserId, { tickets: [{ name: "RSVP", price: 0, qty: 10 }] });
+    const r = await reserveBooking({ eventId, items: [{ ticketTypeId: ticketTypeIds[0], quantity: 1 }], buyer: { email: fromEmail, fullName: "Sender" }, userId: from, idempotencyKey: uniq() });
+    const [t] = await sql<{ id: string; qr_secret: string }[]>`select id, qr_secret from tickets where booking_id = ${r.bookingId}`;
+    const oldQr = qrPayload(t.id, t.qr_secret);
+
+    const { link } = await createTransfer({ ticketId: t.id, viewer: { userId: from, email: fromEmail }, toEmail, toName: "Friend" });
+    await expect(createTransfer({ ticketId: t.id, viewer: { userId: from, email: fromEmail }, toEmail, toName: "Friend" })).rejects.toThrow(/already pending/);
+    const token = link.split("/transfer/")[1];
+    await expect(acceptTransfer(token, { userId: stranger, email: "someone@example.com" })).rejects.toThrow(/sent to/);
+
+    const { ticketId } = await acceptTransfer(token, { userId: to, email: toEmail, name: "Friend" });
+    const [after] = await sql<{ owner_user_id: string; holder_email: string; qr_secret: string }[]>`select owner_user_id, holder_email, qr_secret from tickets where id = ${ticketId}`;
+    expect(after.owner_user_id).toBe(to);
+    expect(after.holder_email).toBe(toEmail);
+    expect((await checkInTicket({ eventId, scannedBy: scanner, input: oldQr })).result).toBe("invalid");
+    expect((await checkInTicket({ eventId, scannedBy: scanner, input: qrPayload(ticketId, after.qr_secret) })).result).toBe("accepted");
+    await expect(acceptTransfer(token, { userId: to, email: toEmail })).rejects.toThrow(/expired or was already used/);
+  });
+});
