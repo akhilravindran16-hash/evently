@@ -63,7 +63,7 @@ export default async function DiscoverPage() {
       <section className="md:hidden">
         <div className="flex items-center justify-between px-5 pt-[calc(var(--safe-top)+16px)]">
           <Logo />
-          <Link href={viewer ? "/profile?tab=notifications" : "/login"} aria-label="Notifications" className="flex size-10 items-center justify-center rounded-full"><Bell className="size-6" /></Link>
+          <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-10 items-center justify-center rounded-full"><Bell className="size-6" /></Link>
         </div>
         <div className="relative mt-3 h-[300px]">
           {hero?.cover_image_url ? <Image src={hero.cover_image_url} alt="" fill priority sizes="100vw" className="object-cover object-right" unoptimized={hero.cover_image_url.endsWith(".svg")} /> : null}

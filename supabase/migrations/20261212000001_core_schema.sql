@@ -97,7 +97,7 @@ create index profiles_email_idx on profiles (email);
 create table admin_roles (
   user_id uuid not null references auth.users (id) on delete cascade,
   role admin_role not null,
-  granted_by uuid references auth.users (id),
+  granted_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   primary key (user_id, role)
 );
@@ -352,7 +352,7 @@ create table fee_configurations (
   starts_at timestamptz,
   ends_at timestamptz,
   active boolean not null default true,
-  created_by uuid references auth.users (id),
+  created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   check (scope <> 'country' or country is not null),
   check (scope <> 'organiser' or organiser_id is not null),
@@ -378,7 +378,7 @@ create table fee_versions (
   processing_percent_bps int not null default 150 check (processing_percent_bps between 0 and 10000),
   processing_fixed_cents int not null default 25 check (processing_fixed_cents >= 0),
   notes text,
-  created_by uuid references auth.users (id),
+  created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   unique (fee_configuration_id, version),
   check (max_cents is null or min_cents is null or max_cents >= min_cents)
@@ -402,9 +402,9 @@ create table promo_codes (
   ends_at timestamptz,
   campaign text,
   is_referral boolean not null default false,
-  referrer_user_id uuid references auth.users (id),
+  referrer_user_id uuid references auth.users (id) on delete set null,
   active boolean not null default true,
-  created_by uuid references auth.users (id),
+  created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   check ((kind = 'percent' and percent_bps is not null) or (kind = 'fixed' and amount_cents is not null)),
   check (max_redemptions is null or redeemed_count <= max_redemptions)
@@ -485,7 +485,7 @@ create table tickets (
   seat_id uuid references seats (id),
   table_id uuid references tables (id),
   checked_in_at timestamptz,
-  checked_in_by uuid references auth.users (id),
+  checked_in_by uuid references auth.users (id) on delete set null,
   transferred_from uuid references tickets (id),
   created_at timestamptz not null default now(),
   check ((status = 'checked_in') = (checked_in_at is not null))
@@ -498,7 +498,7 @@ create index tickets_booking_idx on tickets (booking_id);
 create table ticket_transfers (
   id uuid primary key default gen_random_uuid(),
   ticket_id uuid not null references tickets (id) on delete cascade,
-  from_user_id uuid references auth.users (id),
+  from_user_id uuid references auth.users (id) on delete set null,
   to_email citext not null,
   to_name text not null,
   token_hash text not null unique,
@@ -514,7 +514,7 @@ create table check_ins (
   id bigserial primary key,
   ticket_id uuid references tickets (id) on delete set null,
   event_id uuid not null references events (id) on delete cascade,
-  scanned_by uuid references auth.users (id),
+  scanned_by uuid references auth.users (id) on delete set null,
   result checkin_result not null,
   detail text,
   device text,
@@ -553,8 +553,8 @@ create table refunds (
   reason text not null,
   status refund_status not null default 'requested',
   provider_refund_id text unique,
-  requested_by uuid references auth.users (id),
-  approved_by uuid references auth.users (id),
+  requested_by uuid references auth.users (id) on delete set null,
+  approved_by uuid references auth.users (id) on delete set null,
   failure_reason text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -613,7 +613,7 @@ create table promo_redemptions (
   id uuid primary key default gen_random_uuid(),
   promo_code_id uuid not null references promo_codes (id) on delete restrict,
   booking_id uuid not null unique references bookings (id) on delete cascade,
-  user_id uuid references auth.users (id),
+  user_id uuid references auth.users (id) on delete set null,
   email citext not null,
   discount_cents int not null,
   status text not null default 'held' check (status in ('held', 'redeemed', 'released')),
@@ -737,7 +737,7 @@ create table fraud_alerts (
   email citext,
   details jsonb not null default '{}'::jsonb,
   status text not null default 'open' check (status in ('open', 'reviewing', 'resolved', 'dismissed')),
-  resolved_by uuid references auth.users (id),
+  resolved_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now()
 );
 

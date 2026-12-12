@@ -214,6 +214,12 @@ async function main() {
               from generate_series(1, ${Math.floor(20 + Math.random() * 300)})`;
   }
   await sql`insert into saved_events (user_id, event_id) select ${customer}, id from events where slug in ('rooftop-sessions', 'pasta-and-wine-supper', 'gallery-late') on conflict do nothing`;
+  await sql`insert into notifications (audience, user_id, type, title, body, link, created_at)
+    select 'customer', ${customer}, 'booking_confirmed', 'You''re going to ' || e.title, b.reference || ' · tickets are in My tickets', '/my-tickets', b.created_at
+    from bookings b join events e on e.id = b.event_id where b.user_id = ${customer}`;
+  await sql`insert into notifications (audience, user_id, type, title, body, link, read_at, created_at)
+    select 'customer', ${customer}, 'low_stock', 'Selling fast: ' || title, 'Only a few tickets left for an event you saved.', '/event/' || slug, now(), now() - interval '2 days'
+    from events where slug = 'pasta-and-wine-supper'`;
   await sql`insert into promo_codes (code, organiser_id, kind, percent_bps, max_redemptions, campaign) values ('ROOFTOP10', ${orgIds[0]}, 'percent', 1000, 100, 'Instagram launch') on conflict do nothing`;
   console.log("Demo data ready. Users: admin@evently.test (super admin), alex@evently.test (organiser), sam@evently.test (customer).");
   await sql.end();
