@@ -1,0 +1,243 @@
+import "server-only";
+import { sql } from "@/lib/db";
+
+export interface EventCardData {
+  id: string;
+  slug: string;
+  title: string;
+  cover_image_url: string | null;
+  starts_at: Date;
+  ends_at: Date;
+  timezone: string;
+  location_type: string;
+  location_name: string | null;
+  city: string | null;
+  category_name: string | null;
+  category_slug: string | null;
+  currency: string;
+  min_price: number | null;
+  remaining: number;
+  total: number;
+  lat: number | null;
+  lng: number | null;
+}
+
+export interface EventFilters {
+  q?: string;
+  category?: string;
+  city?: string;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+  free?: boolean;
+  near?: { lat: number; lng: number; km: number };
+  featured?: boolean;
+  organiserId?: string;
+  excludeId?: string;
+  ids?: string[];
+  sort?: "soonest" | "popular" | "trending" | "newest" | "relevance" | "distance" | "featured";
+  limit?: number;
+  offset?: number;
+}
+
+const cardColumns = sql`
+  e.id, e.slug, e.title, e.cover_image_url, e.starts_at, e.ends_at, e.timezone, e.location_type, e.location_name, e.city,
+  c.name as category_name, c.slug as category_slug, e.currency, e.lat, e.lng,
+  inv.min_price, coalesce(inv.remaining, 0)::int as remaining, coalesce(inv.total, 0)::int as total`;
+
+const inventoryJoin = sql`
+  left join event_categories c on c.id = e.category_id
+  left join lateral (
+    select min(t.price_cents) filter (where t.visibility = 'public' and t.active)::int as min_price,
+           sum(i.total - i.sold - i.held) filter (where t.active) as remaining,
+           sum(i.total) filter (where t.active) as total
+    from ticket_types t join ticket_inventory i on i.ticket_type_id = t.id where t.event_id = e.id
+  ) inv on true`;
+
+export async function listEvents(f: EventFilters = {}): Promise<EventCardData[]> {
+  const conds = [sql`e.status = 'published'`, sql`e.ends_at > now()`, sql`o.status = 'approved'`];
+  if (f.q) conds.push(sql`(e.search @@ websearch_to_tsquery('simple', ${f.q}) or e.title ilike ${"%" + f.q + "%"} or e.city ilike ${f.q + "%"})`);
+  if (f.category) conds.push(sql`c.slug = ${f.category}`);
+  if (f.city) conds.push(sql`lower(e.city) = lower(${f.city})`);
+  if (f.from) conds.push(sql`e.ends_at >= ${f.from}`);
+  if (f.to) conds.push(sql`e.starts_at < ${f.to}`);
+  if (f.free) conds.push(sql`inv.min_price = 0`);
+  if (f.minPrice != null) conds.push(sql`inv.min_price >= ${f.minPrice}`);
+  if (f.maxPrice != null) conds.push(sql`inv.min_price <= ${f.maxPrice}`);
+  if (f.featured) conds.push(sql`e.is_featured`);
+  if (f.organiserId) conds.push(sql`e.organiser_id = ${f.organiserId}`);
+  if (f.excludeId) conds.push(sql`e.id <> ${f.excludeId}`);
+  if (f.ids) conds.push(f.ids.length ? sql`e.id in ${sql(f.ids)}` : sql`false`);
+  const dist = f.near
+    ? sql`(6371 * acos(least(1, cos(radians(${f.near.lat})) * cos(radians(e.lat)) * cos(radians(e.lng) - radians(${f.near.lng})) + sin(radians(${f.near.lat})) * sin(radians(e.lat)))))`
+    : null;
+  if (f.near && dist) {
+    const dLat = f.near.km / 111;
+    const dLng = f.near.km / (111 * Math.cos((f.near.lat * Math.PI) / 180));
+    conds.push(sql`e.lat between ${f.near.lat - dLat} and ${f.near.lat + dLat} and e.lng between ${f.near.lng - dLng} and ${f.near.lng + dLng}`);
+    conds.push(sql`${dist} <= ${f.near.km}`);
+  }
+  const where = conds.reduce((acc, c, i) => (i === 0 ? sql`where ${c}` : sql`${acc} and ${c}`), sql``);
+
+  const order = (() => {
+    switch (f.sort) {
+      case "popular":
+        return sql`order by (select coalesce(sum(i2.sold), 0) from ticket_types t2 join ticket_inventory i2 on i2.ticket_type_id = t2.id where t2.event_id = e.id) desc, e.starts_at`;
+      case "trending":
+        return sql`order by (select count(*) from analytics_events a where a.event_id = e.id and a.created_at > now() - interval '7 days') + e.view_count / 50 desc, e.starts_at`;
+      case "newest":
+        return sql`order by e.published_at desc nulls last`;
+      case "featured":
+        return sql`order by e.featured_rank nulls last, e.starts_at`;
+      case "relevance":
+        return f.q ? sql`order by ts_rank(e.search, websearch_to_tsquery('simple', ${f.q})) desc, e.starts_at` : sql`order by e.starts_at`;
+      case "distance":
+        return dist ? sql`order by ${dist}` : sql`order by e.starts_at`;
+      default:
+        return sql`order by e.starts_at`;
+    }
+  })();
+
+  return sql<EventCardData[]>`
+    select ${cardColumns}
+    from events e join organisers o on o.id = e.organiser_id
+    ${inventoryJoin}
+    ${where}
+    ${order}
+    limit ${f.limit ?? 24} offset ${f.offset ?? 0}`;
+}
+
+export interface EventDetail extends EventCardData {
+  organiser_id: string;
+  summary: string;
+  description: string;
+  status: string;
+  age_restriction: number | null;
+  accessibility_info: string | null;
+  policies: string | null;
+  refund_policy: string;
+  address_line: string | null;
+  postcode: string | null;
+  country: string;
+  meeting_point_note: string | null;
+  capacity: number | null;
+  seating_mode: string;
+  waitlist_enabled: boolean;
+  transfers_enabled: boolean;
+  tags: string[];
+  organiser_name: string;
+  organiser_slug: string;
+  organiser_logo: string | null;
+  organiser_bio: string;
+  organiser_status: string;
+  publish_at: Date | null;
+}
+
+export async function getEventBySlug(slug: string, opts: { includeUnpublished?: boolean } = {}): Promise<EventDetail | null> {
+  const [e] = await sql<EventDetail[]>`
+    select ${cardColumns}, e.organiser_id, e.summary, e.description, e.status, e.age_restriction, e.accessibility_info, e.policies,
+           e.refund_policy, e.address_line, e.postcode, e.country, e.meeting_point_note, e.capacity, e.seating_mode,
+           e.waitlist_enabled, e.transfers_enabled, e.tags, e.publish_at,
+           o.name as organiser_name, o.slug as organiser_slug, o.logo_url as organiser_logo, o.bio as organiser_bio, o.status as organiser_status
+    from events e join organisers o on o.id = e.organiser_id
+    ${inventoryJoin}
+    where e.slug = ${slug}`;
+  if (!e) return null;
+  if (!opts.includeUnpublished && (!["published", "completed"].includes(e.status) || e.organiser_status !== "approved")) return null;
+  return e;
+}
+
+export interface PublicTicketType {
+  id: string;
+  name: string;
+  description: string;
+  kind: string;
+  price_cents: number;
+  currency: string;
+  admits: number;
+  min_per_order: number;
+  max_per_order: number;
+  sales_start: Date | null;
+  sales_end: Date | null;
+  visibility: string;
+  remaining: number;
+  total: number;
+  seat_section_id: string | null;
+}
+
+export async function getTicketTypes(eventId: string, opts: { includeHidden?: boolean; accessCode?: string | null } = {}) {
+  return sql<PublicTicketType[]>`
+    select t.id, t.name, t.description, t.kind, t.price_cents, t.currency, t.admits, t.min_per_order, t.max_per_order,
+           t.sales_start, t.sales_end, t.visibility, greatest(i.total - i.sold - i.held, 0)::int as remaining, i.total, t.seat_section_id
+    from ticket_types t join ticket_inventory i on i.ticket_type_id = t.id
+    where t.event_id = ${eventId} and t.active
+      and (t.visibility = 'public' or ${opts.includeHidden ?? false}
+           or (t.visibility = 'code_only' and ${opts.accessCode ?? ""} <> '' and lower(t.access_code) = lower(${opts.accessCode ?? ""})))
+    order by t.sort, t.price_cents`;
+}
+
+export async function getEventImages(eventId: string) {
+  return sql<{ id: string; url: string; alt: string }[]>`select id, url, alt from event_images where event_id = ${eventId} order by sort`;
+}
+
+export async function getCategories() {
+  return sql<{ id: number; slug: string; name: string; icon: string }[]>`select id, slug, name, icon from event_categories order by sort`;
+}
+
+export async function getCities() {
+  return sql<{ city: string; n: number }[]>`
+    select initcap(e.city) as city, count(*)::int as n from events e join organisers o on o.id = e.organiser_id
+    where e.status = 'published' and e.ends_at > now() and e.city is not null and o.status = 'approved'
+    group by initcap(e.city) order by n desc limit 20`;
+}
+
+export async function savedEventIds(userId: string | null | undefined) {
+  if (!userId) return new Set<string>();
+  const rows = await sql<{ event_id: string }[]>`select event_id from saved_events where user_id = ${userId}`;
+  return new Set(rows.map((r) => r.event_id));
+}
+
+export async function recommendedFor(userId: string | null | undefined, limit = 10) {
+  if (!userId) return listEvents({ sort: "popular", limit });
+  const cats = await sql<{ category_id: number }[]>`
+    select e.category_id from saved_events s join events e on e.id = s.event_id where s.user_id = ${userId} and e.category_id is not null
+    union all
+    select e.category_id from bookings b join events e on e.id = b.event_id where b.user_id = ${userId} and b.status = 'confirmed' and e.category_id is not null`;
+  if (cats.length === 0) return listEvents({ sort: "popular", limit });
+  const counts = new Map<number, number>();
+  cats.forEach((c) => counts.set(c.category_id, (counts.get(c.category_id) ?? 0) + 1));
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
+  return sql<EventCardData[]>`
+    select ${cardColumns} from events e join organisers o on o.id = e.organiser_id ${inventoryJoin}
+    where e.status = 'published' and e.ends_at > now() and o.status = 'approved' and e.category_id in ${sql(top)}
+      and not exists (select 1 from bookings b where b.event_id = e.id and b.user_id = ${userId} and b.status = 'confirmed')
+    order by e.starts_at limit ${limit}`;
+}
+
+/** Date windows in the platform's default time zone. */
+export function dateWindow(kind: "today" | "tomorrow" | "weekend" | "week" | "month", tz = "Europe/Dublin") {
+  const now = new Date();
+  const local = new Date(now.toLocaleString("en-US", { timeZone: tz }));
+  const offset = local.getTime() - now.getTime();
+  const startOfDay = (d: Date) => new Date(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - offset);
+  const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86400000);
+  const today = startOfDay(local);
+  switch (kind) {
+    case "today":
+      return { from: now, to: addDays(today, 1) };
+    case "tomorrow":
+      return { from: addDays(today, 1), to: addDays(today, 2) };
+    case "weekend": {
+      const dow = local.getDay(); // 0 Sun .. 6 Sat
+      const toFri = dow === 0 ? -2 : dow === 6 ? -1 : 5 - dow;
+      const fri = addDays(today, toFri);
+      const from = new Date(Math.max(now.getTime(), fri.getTime() + 17 * 3600000));
+      return { from, to: addDays(fri, 3) };
+    }
+    case "week":
+      return { from: now, to: addDays(today, 7) };
+    case "month":
+      return { from: now, to: addDays(today, 31) };
+  }
+}
