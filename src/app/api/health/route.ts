@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const n = Math.min(Math.max(Number(new URL(req.url).searchParams.get("n") ?? 1) || 1, 1), 10);
   const started = Date.now();
-  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("database timeout after 8s")), 8000));
+  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("database timeout after 12s")), 12000));
   try {
     const results = await Promise.race([Promise.all(Array.from({ length: n }, () => sql<{ events: number }[]>`select count(*)::int as events from events`)), timeout]);
     const [r] = results[0];
