@@ -9,7 +9,7 @@ export const TAGLINE = "Discover. Book. Experience.";
 export function BrandMark({ tagline = false, size = "md", className }: { tagline?: boolean; size?: "sm" | "md" | "lg"; className?: string }) {
   const h = { sm: 22, md: 30, lg: 46 }[size];
   return (
-    <span className={cn("inline-flex flex-col leading-none", className)}>
+    <span className={cn("inline-flex flex-col items-start leading-none", className)}>
       <Image src="/brand/tivio-wordmark.webp" alt={BRAND} width={Math.round((h * 560) / 119)} height={h} priority className="block h-auto" style={{ height: h, width: "auto" }} />
       {tagline ? <span className={cn("mt-1.5 font-semibold tracking-[-0.01em] text-fg/90", size === "lg" ? "text-lg" : size === "sm" ? "text-[11px]" : "text-[15px]")}>{TAGLINE}</span> : null}
     </span>
@@ -18,7 +18,7 @@ export function BrandMark({ tagline = false, size = "md", className }: { tagline
 
 export function Logo({ className, sub, tagline, size }: { className?: string; sub?: string; tagline?: boolean; size?: "sm" | "md" | "lg" }) {
   return (
-    <Link href="/" className={cn("group inline-flex flex-col leading-none", className)} aria-label={`${BRAND} home`}>
+    <Link href="/" className={cn("group inline-flex flex-col items-start self-start leading-none", className)} aria-label={`${BRAND} home`}>
       <BrandMark tagline={tagline} size={size} />
       {sub ? <span className="mt-1 text-xs font-medium text-faint">{sub}</span> : null}
     </Link>
