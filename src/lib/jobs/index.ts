@@ -6,6 +6,7 @@ import { sendSimple } from "@/lib/email/templates";
 import { notifyWaitlist } from "@/lib/waitlist";
 import { formatEventDate } from "@/lib/format";
 import { stripeProvider } from "@/lib/payments/stripe-provider";
+import { flushPush } from "@/lib/push";
 
 /**
  * Release expired reservations. Open PaymentIntents are cancelled first so a
@@ -61,7 +62,7 @@ export async function maintenance() {
 export const jobs = {
   "expire-holds": expireHolds,
   "publish-scheduled": publishScheduled,
-  "email-outbox": async () => ({ sent: await flushOutbox(100) }),
+  "email-outbox": async () => ({ sent: await flushOutbox(100), push: await flushPush(200) }),
   reminders: sendReminders,
   maintenance,
 } as const;

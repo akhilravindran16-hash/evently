@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bell, Briefcase, ChevronRight, Heart, HelpCircle, LogOut, Settings, Shield, Ticket } from "lucide-react";
+import { Bell, Briefcase, ChevronRight, Heart, HelpCircle, Settings, Shield, Ticket } from "lucide-react";
 import { sql } from "@/lib/db";
 import { hasAdminRole, requireViewer } from "@/lib/auth/session";
 import { PageHeader } from "@/components/site/page-header";
-import { signOut } from "@/app/actions/auth";
+import { SignOutForm } from "@/components/site/sign-out-form";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -56,9 +56,7 @@ export default async function ProfilePage() {
         {hasAdminRole(v) ? <Row href="/admin" icon={<Shield className="size-4" />} label="Admin" /> : null}
         <Row href="/legal/refunds" icon={<HelpCircle className="size-4" />} label="Help & refunds" />
       </nav>
-      <form action={signOut}>
-        <button className="flex w-full items-center justify-center gap-2 rounded-card bg-surface py-4 font-medium text-danger hover:bg-raised"><LogOut className="size-4" />Log out</button>
-      </form>
+      <SignOutForm />
     </div>
   );
 }

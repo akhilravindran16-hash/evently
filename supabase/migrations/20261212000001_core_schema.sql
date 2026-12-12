@@ -668,8 +668,10 @@ create table notifications (
   link text,
   data jsonb not null default '{}'::jsonb,
   read_at timestamptz,
+  pushed_at timestamptz, -- set once the web-push fan-out has handled this row
   created_at timestamptz not null default now()
 );
+create index notifications_push_idx on notifications (created_at) where pushed_at is null and audience = 'customer';
 create index notifications_user_idx on notifications (user_id, created_at desc);
 create index notifications_org_idx on notifications (organiser_id, created_at desc);
 create index notifications_admin_idx on notifications (audience, created_at desc) where audience = 'admin';

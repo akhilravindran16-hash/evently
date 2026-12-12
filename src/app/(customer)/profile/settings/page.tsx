@@ -4,6 +4,8 @@ import { sql } from "@/lib/db";
 import { requireViewer } from "@/lib/auth/session";
 import { BackButton } from "@/components/events/back-button";
 import { DeleteAccountForm, ProfileForm } from "@/components/site/profile-forms";
+import { PushToggle } from "@/components/site/push-toggle";
+import { env } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Account & privacy" };
 
@@ -18,6 +20,11 @@ export default async function SettingsPage() {
         <h1 className="text-lg font-semibold">Account & privacy</h1>
       </header>
       <section className="rounded-card bg-surface p-5"><ProfileForm p={p ?? { full_name: v.fullName, email: v.email, phone: null, city: null, marketing_consent: false, notify_email: true, analytics_consent: false }} /></section>
+      <section className="flex flex-col gap-3 rounded-card bg-surface p-5">
+        <h2 className="font-semibold">Push notifications</h2>
+        <p className="text-sm text-muted">Get booking confirmations, transfers and event changes on this device.</p>
+        <PushToggle publicKey={env.push.configured ? env.push.publicKey : ""} />
+      </section>
       <section className="flex flex-col gap-3 rounded-card bg-surface p-5">
         <h2 className="font-semibold">Your data</h2>
         <p className="text-sm text-muted">Download a copy of everything we hold about you: profile, bookings, tickets, saved events and consent history.</p>

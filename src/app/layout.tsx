@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   description: "Live music, parties, food, culture and more across Ireland and the UK. Book in seconds, tickets on your phone.",
   applicationName: "Evently",
   appleWebApp: { capable: true, title: "Evently", statusBarStyle: "black-translucent" },
+  icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
   openGraph: { type: "website", siteName: "Evently" },
 };
