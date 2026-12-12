@@ -15,6 +15,11 @@ import { LinkButton } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Organiser" };
 
+function cumulative(series: { d: Date; gross: number }[]) {
+  let total = 0;
+  return series.map((p) => ({ d: p.d, total: (total += p.gross) }));
+}
+
 function greeting(tz = "Europe/Dublin") {
   const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: tz }).format(new Date()));
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
@@ -53,7 +58,7 @@ export default async function OrganiserHome({ searchParams }: PageProps<"/organi
         ))}
       </section>
       <section aria-label="Gross sales over time">
-        <AreaChart label={`Gross sales, ${RANGES[range].toLowerCase()}`} data={series.map((p) => ({ label: shortDay(p.d, "Europe/Dublin"), value: p.gross }))} format={{ currency: "EUR" }} />
+        <AreaChart label={`Gross sales to date, ${RANGES[range].toLowerCase()}`} data={cumulative(series).map((p) => ({ label: `${shortDay(p.d, "Europe/Dublin")} · total so far`, value: p.total }))} format={{ currency: "EUR" }} />
       </section>
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between">

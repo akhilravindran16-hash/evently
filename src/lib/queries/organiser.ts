@@ -60,3 +60,12 @@ export function eventStatusLabel(e: { status: string; starts_at: Date; ends_at: 
   if (e.ends_at.getTime() < Date.now() || e.status === "completed") return { label: "Ended", tone: "neutral" as const };
   return { label: "Live", tone: "success" as const };
 }
+
+export interface OrgPlan { code: string; name: string; max_team_members: number; advanced_analytics: boolean; marketing_tools: boolean; custom_branding: boolean }
+export async function organiserPlan(organiserId: string): Promise<OrgPlan> {
+  const [p] = await sql<OrgPlan[]>`
+    select coalesce(p.code, 'free') as code, coalesce(p.name, 'Free') as name, coalesce(p.max_team_members, 1) as max_team_members,
+           coalesce(p.advanced_analytics, false) as advanced_analytics, coalesce(p.marketing_tools, false) as marketing_tools, coalesce(p.custom_branding, false) as custom_branding
+    from organisers o left join subscription_plans p on p.id = o.plan_id where o.id = ${organiserId}`;
+  return p;
+}

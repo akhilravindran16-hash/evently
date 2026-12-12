@@ -68,3 +68,26 @@ export async function markOrganiserNotificationsRead() {
   await sql`update notifications set read_at = now() where organiser_id = ${organiserId} and audience = 'organiser' and read_at is null`;
   revalidatePath("/organiser/notifications");
 }
+
+const profileSchema = z.object({
+  name: z.string().trim().min(2).max(120), bio: z.string().trim().max(1000).default(""), contactEmail: z.string().trim().email(),
+  contactPhone: z.string().trim().max(32).default(""), website: z.union([z.literal(""), z.string().trim().url().max(200)]).default(""),
+});
+
+export async function updateOrganiserProfile(_: FormResult, form: FormData): Promise<FormResult> {
+  const { organiserId, viewer } = await requireOrganiser(["owner", "admin"]);
+  const p = profileSchema.safeParse(Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")));
+  if (!p.success) return { ok: false, message: "Check the highlighted fields.", fieldErrors: Object.fromEntries(p.error.issues.map((i) => [String(i.path[0]), i.message])) };
+  let logo: string | null = null;
+  const file = form.get("logo");
+  if (file instanceof File && file.size > 0) {
+    const { storeImage } = await import("@/lib/storage");
+    try { logo = await storeImage(file, `organisers/${organiserId}`); } catch (e) { return { ok: false, message: (e as Error).message }; }
+  }
+  const d = p.data;
+  await sql`update organisers set name = ${d.name}, bio = ${d.bio}, contact_email = ${d.contactEmail}, contact_phone = ${d.contactPhone || null}, website = ${d.website || null},
+    logo_url = coalesce(${logo}, logo_url) where id = ${organiserId}`;
+  await audit(sql, { actorId: viewer.userId, action: "organiser.profile_updated", entityType: "organiser", entityId: organiserId, after: { name: d.name } });
+  revalidatePath("/organiser/settings");
+  return { ok: true, message: "Saved." };
+}

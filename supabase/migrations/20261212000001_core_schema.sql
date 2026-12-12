@@ -59,6 +59,7 @@ create table subscription_plans (
   price_cents int not null default 0 check (price_cents >= 0),
   currency char(3) not null default 'EUR',
   billing_interval text not null default 'month' check (billing_interval in ('month', 'year')),
+  provider_price_id text, -- Stripe Price id used for subscription checkout; set by an admin
   features jsonb not null default '[]'::jsonb,
   max_team_members int not null default 1 check (max_team_members >= 1),
   max_active_events int,
@@ -145,6 +146,7 @@ create table subscriptions (
   status text not null default 'active' check (status in ('active', 'trialing', 'past_due', 'cancelled')),
   provider text,
   provider_subscription_id text unique,
+  provider_customer_id text,
   current_period_end timestamptz,
   created_at timestamptz not null default now()
 );

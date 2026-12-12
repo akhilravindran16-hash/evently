@@ -41,7 +41,7 @@ export async function onboardingLink(organiserId: string) {
       type: "account_onboarding",
       account_onboarding: {
         refresh_url: `${env.appUrl}/api/organiser/payments/onboard`,
-        return_url: `${env.appUrl}/organiser/settings?tab=payments&returned=1`,
+        return_url: `${env.appUrl}/organiser/finance?returned=1`,
       },
     },
   });
@@ -54,7 +54,7 @@ export async function dashboardLink(organiserId: string) {
   const stripe = getStripe();
   const link = await stripe.v2.core.accountLinks.create({
     account: acct.provider_account_id,
-    use_case: { type: "account_dashboard", account_dashboard: { refresh_url: `${env.appUrl}/organiser/settings?tab=payments` } },
+    use_case: { type: "account_dashboard", account_dashboard: { refresh_url: `${env.appUrl}/organiser/finance` } },
   });
   return link.url;
 }

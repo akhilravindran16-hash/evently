@@ -6,6 +6,8 @@ import { markPaymentFailed, verifyAndFulfil } from "./service";
 import { applyRefundStatus } from "./refunds";
 import { syncConnectedAccount } from "./connect";
 import { releaseBooking } from "@/lib/booking/engine";
+import { syncSubscription } from "./billing";
+import { getStripe } from "./stripe";
 
 /**
  * Process a signature-verified Stripe event exactly once. The event id is the
@@ -108,6 +110,16 @@ async function dispatch(event: Stripe.Event): Promise<boolean> {
         });
       }
       return true;
+    }
+    case "customer.subscription.created":
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted":
+      return syncSubscription(event.data.object as Stripe.Subscription);
+    case "checkout.session.completed": {
+      const cs = event.data.object as Stripe.Checkout.Session;
+      if (cs.mode !== "subscription" || !cs.subscription) return false;
+      const sub = await getStripe().subscriptions.retrieve(typeof cs.subscription === "string" ? cs.subscription : cs.subscription.id);
+      return syncSubscription(sub);
     }
     default:
       return false;

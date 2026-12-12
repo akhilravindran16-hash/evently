@@ -5,6 +5,7 @@ import { sql } from "@/lib/db";
 import { requireOrganiser } from "@/lib/auth/session";
 import { ownedEvent } from "@/lib/organiser/events";
 import { audit } from "@/lib/audit";
+import { organiserPlan } from "@/lib/queries/organiser";
 
 export type PromoResult = { ok: boolean; message: string } | null;
 
@@ -21,6 +22,7 @@ export async function createPromo(_: PromoResult, form: FormData): Promise<Promo
   const p = schema.safeParse(Object.fromEntries(form));
   if (!p.success) return { ok: false, message: p.error.issues[0].message };
   const d = p.data;
+  if (!(await organiserPlan(organiserId)).marketing_tools) return { ok: false, message: "Promo codes are part of Pro. Upgrade in Settings → Plan." };
   if (d.kind === "percent" && d.value > 100) return { ok: false, message: "A percentage can't be over 100." };
   try {
     await ownedEvent(sql, d.eventId, organiserId);
