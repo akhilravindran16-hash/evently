@@ -1,7 +1,7 @@
 "use client";
 import { useId, useMemo, useRef, useState } from "react";
 
-export interface Point { label: string; value: number }
+export interface Point { label: string; value: number; value2?: number }
 /** Value format, serialisable so server components can pass it. */
 export type ValueFormat = { currency: string } | "count";
 const fmt = (f: ValueFormat) => (n: number) => f === "count" ? n.toLocaleString("en-IE") : new Intl.NumberFormat("en-IE", { style: "currency", currency: f.currency, minimumFractionDigits: n % 100 === 0 ? 0 : 2, maximumFractionDigits: n % 100 === 0 ? 0 : 2 }).format(n / 100);
@@ -51,28 +51,40 @@ export function AreaChart({ data, format: f, height = 200, color = "var(--color-
   );
 }
 
-/** Single-series bar chart (rounded tops, 2px gaps) with per-bar tooltips. */
-export function BarChart({ data, format: f, color = "var(--color-violet)", label }: { data: Point[]; format: ValueFormat; color?: string; label: string }) {
+/** Bar chart (rounded tops, gaps) with per-bar tooltips. With `series`, bars stack value (bottom, color) and value2 (top, neutral). */
+export function BarChart({ data, format: f, color = "var(--color-violet)", label, series }: { data: Point[]; format: ValueFormat; color?: string; label: string; series?: [string, string] }) {
   const format = fmt(f);
   const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(1, ...data.map((d) => d.value));
+  const max = Math.max(1, ...data.map((d) => d.value + (d.value2 ?? 0)));
+  const every = Math.max(1, Math.ceil(data.length / 7));
   return (
     <figure className="relative">
-      <div className="flex h-[200px] items-end gap-[6px] border-b border-white/10 md:h-[220px]" role="img" aria-label={label} onPointerLeave={() => setHover(null)}>
+      {series ? (
+        <figcaption className="mb-3 flex gap-4 text-xs text-muted">
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: color }} />{series[0]}</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-white/30" />{series[1]}</span>
+        </figcaption>
+      ) : null}
+      <div className="relative flex h-[200px] items-end gap-[3px] border-b border-white/10 sm:gap-[6px] md:h-[220px]" role="img" aria-label={label} onPointerLeave={() => setHover(null)}>
+        {[0.25, 0.5, 0.75].map((g) => <span key={g} className="pointer-events-none absolute inset-x-0 border-t border-white/[0.06]" style={{ bottom: `${g * 100}%` }} />)}
         {data.map((d, i) => (
-          <button key={d.label} type="button" aria-label={`${d.label}: ${format(d.value)}`} onPointerEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
-            className="flex h-full flex-1 items-end outline-none">
-            <span className="block w-full rounded-t-[4px] transition" style={{ height: `${Math.max(1, (d.value / max) * 100)}%`, background: `linear-gradient(to top, color-mix(in oklab, ${color} 45%, transparent), ${color})`, opacity: hover == null || hover === i ? 1 : 0.55 }} />
+          <button key={d.label + i} type="button" aria-label={`${d.label}: ${format(d.value)}${d.value2 != null && series ? `, ${series[1]} ${format(d.value2)}` : ""}`} onPointerEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
+            className="relative flex h-full flex-1 flex-col justify-end outline-none">
+            {d.value2 ? <span className="block w-full rounded-t-[4px] bg-white/30" style={{ height: `${(d.value2 / max) * 100}%`, marginBottom: 2, opacity: hover == null || hover === i ? 1 : 0.55 }} /> : null}
+            <span className={d.value2 ? "block w-full" : "block w-full rounded-t-[4px]"} style={{ height: `${Math.max(d.value ? 1 : 0, (d.value / max) * 100)}%`, background: `linear-gradient(to top, color-mix(in oklab, ${color} 55%, transparent), ${color})`, opacity: hover == null || hover === i ? 1 : 0.55 }} />
           </button>
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-[11px] text-faint">{data.filter((_, i) => i % Math.ceil(data.length / 6) === 0).map((d) => <span key={d.label}>{d.label}</span>)}</div>
+      <div className="mt-2 flex text-[11px] text-faint">{data.map((d, i) => <span key={d.label + i} className="flex-1 truncate text-center">{i % every === 0 ? d.label : ""}</span>)}</div>
       {hover != null ? (
-        <div className="pointer-events-none absolute top-0 rounded-xl bg-raised px-3 py-2 text-sm shadow-card" style={{ left: `clamp(0px, calc(${((hover + 0.5) / data.length) * 100}% - 60px), calc(100% - 130px))` }}>
-          <p className="font-semibold">{format(data[hover].value)}</p><p className="text-xs text-muted">{data[hover].label}</p>
+        <div className="pointer-events-none absolute top-0 z-10 rounded-xl bg-raised px-3 py-2 text-sm shadow-card" style={{ left: `clamp(0px, calc(${((hover + 0.5) / data.length) * 100}% - 70px), calc(100% - 150px))` }}>
+          <p className="font-semibold">{format(data[hover].value)}</p>
+          {series ? <p className="text-xs text-muted">{series[0]}</p> : null}
+          {series && data[hover].value2 != null ? <><p className="mt-1 font-semibold">{format(data[hover].value2!)}</p><p className="text-xs text-muted">{series[1]}</p></> : null}
+          <p className="mt-1 text-xs text-faint">{data[hover].label}</p>
         </div>
       ) : null}
-      <table className="sr-only"><caption>{label}</caption><tbody>{data.map((d) => <tr key={d.label}><th>{d.label}</th><td>{format(d.value)}</td></tr>)}</tbody></table>
+      <table className="sr-only"><caption>{label}</caption><tbody>{data.map((d, i) => <tr key={d.label + i}><th>{d.label}</th><td>{format(d.value)}</td>{series ? <td>{format(d.value2 ?? 0)}</td> : null}</tr>)}</tbody></table>
     </figure>
   );
 }

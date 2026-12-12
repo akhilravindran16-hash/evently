@@ -33,6 +33,10 @@ export function money(cents: number, currency = "EUR") {
 export function amount(cents: number, currency = "EUR") {
   return new Intl.NumberFormat("en-IE", { style: "currency", currency, minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(cents / 100);
 }
+/** Headline figure rounded to whole units, e.g. "€124,320". */
+export function amountWhole(cents: number, currency = "EUR") {
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency, maximumFractionDigits: 0 }).format(Math.round(cents / 100));
+}
 export function moneyExact(cents: number, currency = "EUR") {
   return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(cents / 100);
 }
