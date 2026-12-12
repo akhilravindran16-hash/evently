@@ -14,6 +14,17 @@ const safeNext = (n: unknown) => (typeof n === "string" && n.startsWith("/") && 
 
 export type AuthState = { error?: string; sent?: string } | null;
 
+/** Turns a Supabase Auth email error into a message people can act on, and logs the real cause. */
+function emailError(error: { message: string; code?: string; status?: number }, what: string): string {
+  console.error(`[auth] ${what} failed`, { code: error.code, status: error.status, message: error.message });
+  if (error.code === "over_email_send_rate_limit" || error.status === 429)
+    return "We've hit our limit for sign-in emails for the moment. Please try again in a little while.";
+  if (error.code === "email_address_not_authorized" || /not authorized/i.test(error.message))
+    return "Sign-in emails can't be delivered to this address yet. Please try again later.";
+  if (error.code === "user_already_exists") return "An account with this email already exists. Sign in instead.";
+  return error.message || "We couldn't send the email. Please try again.";
+}
+
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const email = z.string().trim().toLowerCase().email().safeParse(form.get("email"));
   if (!email.success) return { error: "Enter a valid email address." };
@@ -29,8 +40,10 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
     if (password) {
       if (password.length < 10) return { error: "Use at least 10 characters for your password." };
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({ email: email.data, password, options: { data: { full_name: fullName || null }, emailRedirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(next)}` } });
-        if (error) return { error: error.message };
+        const { data, error } = await supabase.auth.signUp({ email: email.data, password, options: { data: { full_name: fullName || null }, emailRedirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(next)}` } });
+        if (error) return { error: emailError(error, "sign-up") };
+        // When email confirmation is off in Supabase, sign-up returns a session straight away.
+        if (data.session) redirect(next);
         return { sent: `We've sent a confirmation link to ${email.data}.` };
       }
       const { error } = await supabase.auth.signInWithPassword({ email: email.data, password });
@@ -38,7 +51,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
       redirect(next);
     }
     const { error } = await supabase.auth.signInWithOtp({ email: email.data, options: { emailRedirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(next)}`, data: { full_name: fullName || null } } });
-    if (error) return { error: "We couldn't send the link. Please try again." };
+    if (error) return { error: emailError(error, "magic link") };
     return { sent: `Check ${email.data} for a sign-in link.` };
   }
 

@@ -35,8 +35,8 @@ export function GetAppButton({ className }: { className?: string }) {
   };
   return (
     <>
-      <button type="button" onClick={install} aria-label="Get the app" className={cn("inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2.5 text-[11px] font-semibold text-accent backdrop-blur-md transition active:scale-95", className)}>
-        <Download className="size-3.5" aria-hidden />App
+      <button type="button" onClick={install} aria-label="Get the app" className={cn("inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 text-[10px] font-bold uppercase tracking-wide text-accent backdrop-blur-md transition active:scale-95", className)}>
+        <Download className="size-3" aria-hidden />Get the app
       </button>
       <Sheet open={help !== null} onClose={() => setHelp(null)} title="Get the TIVIO.ie app">
         <div className="flex flex-col gap-4 text-[15px]">
