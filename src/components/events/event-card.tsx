@@ -24,26 +24,60 @@ export function placeLabel(e: Pick<EventCardData, "location_type" | "location_na
   return [e.location_name, e.city].filter(Boolean).join(", ");
 }
 
-/** Card for carousels and grids: image on top, details below (as in the TIVIO.ie collage). */
-export function EventCard({ event: e, saved, className, priority }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean }) {
+function venueLine(e: Pick<EventCardData, "location_type" | "location_name" | "city">) {
+  if (e.location_type === "online") return "Online";
+  if (e.location_type === "private") return e.city ?? "Private location";
+  return [e.location_name, e.city].filter(Boolean).join(" · ");
+}
+
+/**
+ * The one event card used across TIVIO.ie: 4:3 photo with the save heart, date in lime,
+ * a two-line title, venue and city, and the starting price. Fixed text heights keep grids aligned.
+ */
+export function EventCard({ event: e, saved, className, priority, sizes }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean; sizes?: string }) {
   const avail = availability(e);
   return (
-    <Link href={`/event/${e.slug}`} className={cn("group flex flex-col overflow-hidden rounded-card bg-surface shadow-card", className)}>
-      <div className="relative aspect-[7/5] overflow-hidden bg-raised">
+    <article className={cn("group relative flex flex-col", className)}>
+      <div className="relative aspect-[4/3] overflow-hidden rounded-media bg-raised ring-1 ring-edge transition duration-300 group-hover:ring-white/15">
         {e.cover_image_url ? (
-          <Image src={e.cover_image_url} alt="" fill sizes="(max-width: 768px) 70vw, 320px" priority={priority} className="object-cover transition duration-500 group-hover:scale-[1.03]" unoptimized={e.cover_image_url.endsWith(".svg")} />
+          <Image src={e.cover_image_url} alt="" fill sizes={sizes ?? "(max-width: 768px) 72vw, (max-width: 1280px) 33vw, 300px"} priority={priority}
+            className="object-cover transition duration-500 ease-out group-hover:scale-[1.04]" unoptimized={e.cover_image_url.endsWith(".svg")} />
         ) : null}
-        {avail ? <Badge tone={avail.tone} className="absolute top-3 left-3 backdrop-blur-md">{avail.label}</Badge> : null}
+        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/45 to-transparent" />
+        {avail ? <Badge tone={avail.tone} className="absolute top-3 left-3 bg-ink/70 backdrop-blur-md">{avail.label}</Badge> : null}
+        <SaveButton eventId={e.id} saved={saved ?? false} size="sm" className="absolute top-2.5 right-2.5 z-10 size-9" />
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="line-clamp-1 text-[16px] font-semibold tracking-tight">{e.title}</h3>
-        <p className="truncate text-sm text-muted">{shortDay(e.starts_at, e.timezone)} · {e.location_type === "online" ? "Online" : e.city}</p>
-        <div className="mt-1 flex items-center justify-between">
-          <span className="text-[15px] font-semibold">{priceLabel(e)}</span>
-          {saved !== undefined ? <SaveButton eventId={e.id} saved={saved} size="sm" className="bg-transparent backdrop-blur-none" /> : null}
-        </div>
+      <div className="flex flex-col gap-1 pt-3">
+        <p className="text-[13px] font-semibold text-accent">{formatEventDate(e.starts_at, e.timezone)}</p>
+        <h3 className="line-clamp-2 min-h-[2.5em] text-[17px] leading-tight font-semibold tracking-[-0.015em]">
+          <Link href={`/event/${e.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-media focus-visible:underline">{e.title}</Link>
+        </h3>
+        <p className="truncate text-sm text-muted">{venueLine(e)}</p>
+        <p className="text-[15px] font-semibold">{priceLabel(e) ?? "\u00a0"}</p>
       </div>
-    </Link>
+    </article>
+  );
+}
+
+/** Large editorial card for the featured slot: full-bleed photo with the details over a scrim. */
+export function FeatureCard({ event: e, saved, className, priority, size = "lg" }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean; size?: "lg" | "md" }) {
+  return (
+    <article className={cn("group relative isolate flex overflow-hidden rounded-card bg-raised ring-1 ring-edge", size === "lg" ? "min-h-[420px] md:min-h-[560px]" : "min-h-[260px]", className)}>
+      {e.cover_image_url ? (
+        <Image src={e.cover_image_url} alt="" fill priority={priority} sizes={size === "lg" ? "(max-width: 768px) 100vw, 60vw" : "(max-width: 768px) 100vw, 30vw"}
+          className="-z-10 object-cover transition duration-700 ease-out group-hover:scale-[1.03]" unoptimized={e.cover_image_url.endsWith(".svg")} />
+      ) : null}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+      <SaveButton eventId={e.id} saved={saved ?? false} className="absolute top-4 right-4 z-10" />
+      <div className={cn("mt-auto flex w-full flex-col gap-2", size === "lg" ? "p-6 md:p-9" : "p-5")}>
+        {e.category_name ? <span className="eyebrow text-fg/80">{e.category_name}</span> : null}
+        <h3 className={cn("font-bold tracking-[-0.035em]", size === "lg" ? "text-[2rem] leading-[1.02] md:text-[3.25rem]" : "text-[1.375rem] leading-tight")}>
+          <Link href={`/event/${e.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">{e.title}</Link>
+        </h3>
+        <p className={cn("text-fg/85", size === "lg" ? "text-base md:text-lg" : "text-sm")}>{formatEventDate(e.starts_at, e.timezone)} · {e.location_type === "online" ? "Online" : e.city}</p>
+        {priceLabel(e) ? <p className={cn("font-semibold text-accent", size === "lg" ? "text-lg" : "text-[15px]")}>{priceLabel(e)}</p> : null}
+      </div>
+    </article>
   );
 }
 

@@ -35,6 +35,11 @@ export async function saveBasics(_: StepResult, form: FormData): Promise<StepRes
   const id = String(form.get("eventId") ?? "");
   let eventId = id;
   try {
+    // TIVIO.ie lists live entertainment only. An existing event may keep a retired category it already has.
+    const [cat] = await sql<{ ok: boolean }[]>`
+      select (c.active or exists (select 1 from events e where e.id::text = ${id} and e.category_id = c.id)) as ok
+      from event_categories c where c.id = ${p.data.categoryId}`;
+    if (!cat?.ok) return { ok: false, message: "Pick one of the live entertainment categories." } as StepResult;
     if (!id) eventId = await createDraft(organiserId, viewer.userId, p.data);
     else {
       await ownedEvent(sql, id, organiserId);

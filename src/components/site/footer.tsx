@@ -3,17 +3,23 @@ import { Logo } from "./logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 hidden border-t border-white/5 md:block">
-      <div className="mx-auto grid max-w-7xl grid-cols-4 gap-8 px-10 py-12 text-sm">
+    <footer className="mt-16 hidden border-t border-edge md:block">
+      <div className="page grid grid-cols-5 gap-8 py-14 text-sm">
         <div className="flex flex-col gap-3">
-          <Logo />
-          <p className="max-w-56 text-muted">Discover and book unforgettable events across Ireland and the UK.</p>
+          <Logo tagline size="sm" />
+          <p className="max-w-56 text-muted">Concerts, festivals, theatre, comedy and live shows across Ireland and the UK.</p>
         </div>
         <div className="flex flex-col gap-2 text-muted">
           <span className="font-semibold text-fg">Discover</span>
-          <Link href="/search?when=weekend" className="hover:text-fg">This weekend</Link>
-          <Link href="/search?category=music" className="hover:text-fg">Music</Link>
-          <Link href="/search?free=1" className="hover:text-fg">Free events</Link>
+          <Link href="/search?category=concerts" className="hover:text-fg">Concerts</Link>
+          <Link href="/search?category=festivals" className="hover:text-fg">Festivals</Link>
+          <Link href="/search?category=theatre" className="hover:text-fg">Theatre</Link>
+        </div>
+        <div className="flex flex-col gap-2 text-muted">
+          <span className="font-semibold text-fg">&nbsp;</span>
+          <Link href="/search?category=comedy" className="hover:text-fg">Comedy</Link>
+          <Link href="/search?category=live-shows" className="hover:text-fg">Live shows</Link>
+          <Link href="/search?category=sports" className="hover:text-fg">Sports</Link>
         </div>
         <div className="flex flex-col gap-2 text-muted">
           <span className="font-semibold text-fg">Organisers</span>

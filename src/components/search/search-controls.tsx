@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, Clock, Search, TrendingUp, X } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock, MapPin, Mic2, Search, TrendingUp, X } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
@@ -22,7 +22,7 @@ export function SearchControls({ categories, trending }: { categories: { slug: s
   const [q, setQ] = useState(sp.get("q") ?? "");
   const [focus, setFocus] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
-  const [fetched, setSuggestions] = useState<{ title: string; slug: string }[]>([]);
+  const [fetched, setSuggestions] = useState<{ kind: "event" | "artist" | "venue"; title: string; href: string; sub?: string }[]>([]);
   const [sheet, setSheet] = useState<null | "date" | "category" | "price" | "more">(null);
   const box = useRef<HTMLDivElement>(null);
   const suggestions = q.trim().length < 2 ? [] : fetched;
@@ -71,15 +71,21 @@ export function SearchControls({ categories, trending }: { categories: { slug: s
         <form onSubmit={(e) => { e.preventDefault(); submit(q); }} role="search">
           <label className="flex h-14 items-center gap-3 rounded-2xl border border-white/10 bg-raised px-4">
             <Search className="size-5 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} placeholder="Search for events, artists, venues..." className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" enterKeyHint="search" aria-label="Search events" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} placeholder="Artists, bands, shows, venues, cities…" className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" enterKeyHint="search" aria-label="Search events" />
             {q ? <button type="button" aria-label="Clear" onClick={() => { setQ(""); submit(""); }}><X className="size-4 text-muted" /></button> : null}
           </label>
         </form>
         {focus && (suggestions.length || history.length || trending.length) ? (
           <div className="absolute inset-x-0 top-16 z-30 flex flex-col gap-1 rounded-2xl bg-surface p-2 shadow-float">
-            {suggestions.map((s) => (
-              <button key={s.slug} onMouseDown={() => router.push(`/event/${s.slug}`)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left hover:bg-raised"><Search className="size-4 text-muted" />{s.title}</button>
-            ))}
+            {suggestions.map((s) => {
+              const Icon = s.kind === "artist" ? Mic2 : s.kind === "venue" ? MapPin : CalendarDays;
+              return (
+                <button key={s.kind + s.href} onMouseDown={() => router.push(s.href)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 text-left hover:bg-raised">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-raised"><Icon className="size-4 text-muted" /></span>
+                  <span className="min-w-0"><span className="block truncate">{s.title}</span>{s.sub ? <span className="block truncate text-xs text-muted">{s.kind === "artist" ? "Artist · " : s.kind === "venue" ? "Venue · " : ""}{s.sub}</span> : null}</span>
+                </button>
+              );
+            })}
             {!suggestions.length && history.length ? <p className="px-3 pt-2 text-xs font-semibold text-faint uppercase">Recent</p> : null}
             {!suggestions.length ? history.slice(0, 5).map((h) => (
               <button key={h} onMouseDown={() => { setQ(h); submit(h); }} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left hover:bg-raised"><Clock className="size-4 text-muted" />{h}</button>
@@ -98,6 +104,10 @@ export function SearchControls({ categories, trending }: { categories: { slug: s
         {chip(categories.find((c) => c.slug === cat)?.name ?? "Category", Boolean(cat), "category")}
         {chip(priceOptions.find((o) => o.v === price)?.l.replace("Any price", "Price") ?? "Price", Boolean(price), "price")}
         {chip("More", Boolean(sort || sp.get("city")), "more")}
+        <button onClick={() => setParam({ avail: sp.get("avail") === "1" ? null : "1" })} aria-pressed={sp.get("avail") === "1"}
+          className={cn("inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition", sp.get("avail") === "1" ? "border-accent bg-accent text-accent-ink" : "border-white/10 bg-raised text-fg")}>
+          Tickets available
+        </button>
       </div>
 
       <Sheet open={sheet === "date"} onClose={() => setSheet(null)} title="Date">

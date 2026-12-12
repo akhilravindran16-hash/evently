@@ -10,18 +10,12 @@ insert into countries (code, name, currency, default_timezone, vat_rate_bps, ena
 on conflict (code) do nothing;
 
 insert into event_categories (slug, name, icon, sort) values
-  ('music', 'Music', 'music', 1),
-  ('nightlife', 'Nightlife', 'martini', 2),
-  ('food-drink', 'Food & Drink', 'utensils', 3),
-  ('arts-culture', 'Arts & Culture', 'palette', 4),
-  ('workshops', 'Workshops', 'brush', 5),
-  ('networking', 'Networking', 'handshake', 6),
-  ('social', 'Social', 'party', 7),
-  ('community', 'Community', 'users', 8),
-  ('sports', 'Sports', 'trophy', 9),
-  ('festivals', 'Festivals', 'tent', 10),
-  ('comedy', 'Comedy', 'smile', 11),
-  ('corporate', 'Corporate', 'briefcase', 12)
+  ('concerts', 'Concerts', 'music', 1),
+  ('festivals', 'Festivals', 'tent', 2),
+  ('theatre', 'Theatre', 'drama', 3),
+  ('comedy', 'Comedy', 'smile', 4),
+  ('live-shows', 'Live Shows', 'sparkles', 5),
+  ('sports', 'Sports', 'trophy', 6)
 on conflict (slug) do nothing;
 
 insert into subscription_plans (code, name, description, price_cents, features, max_team_members, max_active_events, advanced_analytics, marketing_tools, custom_branding, priority_support, sort) values

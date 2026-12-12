@@ -30,7 +30,7 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
 
   let body: React.ReactNode;
   if (step === 1) {
-    const categories = await sql<{ id: number; name: string }[]>`select id, name from event_categories order by sort, name`;
+    const categories = await sql<{ id: number; name: string }[]>`select id, name from event_categories where active or id = ${e.category_id ?? 0} order by sort, name`;
     body = <BasicsStep e={e} categories={categories} />;
   } else if (step === 2) {
     const s = utcToZoned(e.starts_at, e.timezone), en = utcToZoned(e.ends_at, e.timezone);

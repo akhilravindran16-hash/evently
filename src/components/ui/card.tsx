@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn("rounded-card bg-surface p-5 shadow-card", className)} {...rest} />;
+  return <div className={cn("rounded-card border border-edge bg-surface p-5 shadow-card", className)} {...rest} />;
 }
 
 type Tone = "neutral" | "accent" | "success" | "warning" | "danger" | "violet";
@@ -39,10 +39,13 @@ export function Stat({ label, value, delta, hint }: { label: string; value: Reac
   );
 }
 
-export function SectionHeader({ title, action, className }: { title: string; action?: ReactNode; className?: string }) {
+export function SectionHeader({ title, eyebrow, action, className }: { title: string; eyebrow?: string; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex items-end justify-between gap-4", className)}>
-      <h2 className="text-title font-semibold">{title}</h2>
+      <div className="flex flex-col gap-2">
+        {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
+        <h2 className="text-title font-semibold md:text-[1.75rem] md:tracking-[-0.03em]">{title}</h2>
+      </div>
       {action}
     </div>
   );

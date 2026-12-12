@@ -33,8 +33,8 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function EventCardSkeleton({ wide }: { wide?: boolean }) {
   return (
-    <div className={cn("flex flex-col gap-3", wide ? "w-[78vw] max-w-80" : "w-56")}>
-      <Skeleton className="aspect-[4/5] w-full rounded-card" />
+    <div className={cn("flex flex-col gap-3", wide ? "w-[78vw] max-w-80" : "w-full")}>
+      <Skeleton className="aspect-[4/3] w-full rounded-media" />
       <Skeleton className="h-4 w-3/4" />
       <Skeleton className="h-3 w-1/2" />
     </div>

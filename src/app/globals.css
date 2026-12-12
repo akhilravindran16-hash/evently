@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   TIVIO.ie design tokens
-   Dark editorial surfaces, one lime accent, generous radii.
+   TIVIO.ie design tokens: the one design system for customer, organiser and admin.
+   Deep charcoal surfaces, white type, one neon-lime accent, subtle borders,
+   generous radii. Components read these tokens; pages never invent colours.
 --------------------------------------------------------------------------- */
 @theme {
   --color-ink: #0a0a0b;          /* app background */
   --color-surface: #141416;      /* cards */
   --color-raised: #1c1c1f;       /* inputs, chips, raised controls */
   --color-line: #2a2a2e;         /* hairlines, used sparingly */
+  --color-edge: rgb(255 255 255 / 0.07); /* subtle card and panel borders */
+  --color-overlay: rgb(5 5 6 / 0.72);    /* scrims over photos and behind sheets */
   --color-fg: #f4f4f2;           /* primary text */
   --color-muted: #9a9aa1;        /* secondary text */
   --color-faint: #6b6b72;        /* tertiary text */
@@ -24,6 +27,9 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Type scale */
+  --text-hero: clamp(2.75rem, 6.2vw, 5.75rem);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.045em;
   --text-display: 3.25rem;
   --text-display--line-height: 1.02;
   --text-display--letter-spacing: -0.035em;
@@ -33,9 +39,19 @@
   --text-title: 1.375rem;
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.02em;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.16em;
 
-  --radius-card: 1.25rem;
-  --radius-sheet: 1.75rem;
+  --radius-control: 0.875rem;   /* inputs, small tiles */
+  --radius-card: 1.25rem;       /* cards, panels */
+  --radius-media: 1rem;         /* photos inside cards */
+  --radius-sheet: 1.75rem;      /* bottom sheets, modals */
+
+  --spacing-gutter: 1.25rem;    /* mobile page padding */
+  --container-page: 80rem;      /* desktop content width */
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6);
   --shadow-float: 0 20px 50px -20px rgb(0 0 0 / 0.8);
@@ -74,6 +90,20 @@ body {
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
+}
+@utility page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+  @media (width >= 64rem) { padding-inline: 2.5rem; }
+}
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-muted);
 }
 @utility pb-safe { padding-bottom: calc(var(--safe-bottom) + 1rem); }
 @utility pt-safe { padding-top: var(--safe-top); }

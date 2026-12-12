@@ -35,6 +35,8 @@ export interface EventFilters {
   featured?: boolean;
   organiserId?: string;
   excludeId?: string;
+  excludeIds?: string[];
+  available?: boolean;
   ids?: string[];
   sort?: "soonest" | "popular" | "trending" | "newest" | "relevance" | "distance" | "featured";
   limit?: number;
@@ -56,8 +58,21 @@ const inventoryJoin = sql`
   ) inv on true`;
 
 export async function listEvents(f: EventFilters = {}): Promise<EventCardData[]> {
-  const conds = [sql`e.status = 'published'`, sql`e.ends_at > now()`, sql`o.status = 'approved'`];
-  if (f.q) conds.push(sql`(e.search @@ websearch_to_tsquery('simple', ${f.q}) or e.title ilike ${"%" + f.q + "%"} or e.city ilike ${f.q + "%"})`);
+  return queryEvents(f, "list") as Promise<EventCardData[]>;
+}
+
+/** Number of events matching the filters, for pagination. */
+export async function countEvents(f: EventFilters = {}): Promise<number> {
+  const [r] = (await queryEvents(f, "count")) as unknown as { n: number }[];
+  return r?.n ?? 0;
+}
+
+async function queryEvents(f: EventFilters, mode: "list" | "count") {
+  // Only live entertainment is listed: events in retired categories stay reachable by link but leave discovery.
+  const conds = [sql`e.status = 'published'`, sql`e.ends_at > now()`, sql`o.status = 'approved'`, sql`coalesce(c.active, true)`];
+  // Artists and performers are searched through the lineup as well as the title, venue and city.
+  if (f.q) conds.push(sql`(e.search @@ websearch_to_tsquery('simple', ${f.q}) or e.title ilike ${"%" + f.q + "%"} or e.city ilike ${f.q + "%"}
+    or exists (select 1 from jsonb_array_elements(e.lineup) a where a->>'name' ilike ${"%" + f.q + "%"}))`);
   if (f.category) conds.push(sql`c.slug = ${f.category}`);
   if (f.city) conds.push(sql`lower(e.city) = lower(${f.city})`);
   if (f.from) conds.push(sql`e.ends_at >= ${f.from}`);
@@ -68,6 +83,8 @@ export async function listEvents(f: EventFilters = {}): Promise<EventCardData[]>
   if (f.featured) conds.push(sql`e.is_featured`);
   if (f.organiserId) conds.push(sql`e.organiser_id = ${f.organiserId}`);
   if (f.excludeId) conds.push(sql`e.id <> ${f.excludeId}`);
+  if (f.excludeIds?.length) conds.push(sql`e.id not in ${sql(f.excludeIds)}`);
+  if (f.available) conds.push(sql`coalesce(inv.remaining, 0) > 0`);
   if (f.ids) conds.push(f.ids.length ? sql`e.id in ${sql(f.ids)}` : sql`false`);
   const dist = f.near
     ? sql`(6371 * acos(least(1, cos(radians(${f.near.lat})) * cos(radians(e.lat)) * cos(radians(e.lng) - radians(${f.near.lng})) + sin(radians(${f.near.lat})) * sin(radians(e.lat)))))`
@@ -99,6 +116,9 @@ export async function listEvents(f: EventFilters = {}): Promise<EventCardData[]>
     }
   })();
 
+  if (mode === "count") {
+    return sql`select count(*)::int as n from events e join organisers o on o.id = e.organiser_id ${inventoryJoin} ${where}`;
+  }
   return sql<EventCardData[]>`
     select ${cardColumns}
     from events e join organisers o on o.id = e.organiser_id
@@ -183,13 +203,14 @@ export async function getEventImages(eventId: string) {
 }
 
 export async function getCategories() {
-  return sql<{ id: number; slug: string; name: string; icon: string }[]>`select id, slug, name, icon from event_categories order by sort`;
+  return sql<{ id: number; slug: string; name: string; icon: string }[]>`select id, slug, name, icon from event_categories where active order by sort`;
 }
 
 export async function getCities() {
   return sql<{ city: string; n: number }[]>`
     select initcap(e.city) as city, count(*)::int as n from events e join organisers o on o.id = e.organiser_id
-    where e.status = 'published' and e.ends_at > now() and e.city is not null and o.status = 'approved'
+    left join event_categories c on c.id = e.category_id
+    where e.status = 'published' and e.ends_at > now() and e.city is not null and o.status = 'approved' and coalesce(c.active, true)
     group by initcap(e.city) order by n desc limit 20`;
 }
 
@@ -211,7 +232,7 @@ export async function recommendedFor(userId: string | null | undefined, limit = 
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
   return sql<EventCardData[]>`
     select ${cardColumns} from events e join organisers o on o.id = e.organiser_id ${inventoryJoin}
-    where e.status = 'published' and e.ends_at > now() and o.status = 'approved' and e.category_id in ${sql(top)}
+    where e.status = 'published' and e.ends_at > now() and o.status = 'approved' and coalesce(c.active, true) and e.category_id in ${sql(top)}
       and not exists (select 1 from bookings b where b.event_id = e.id and b.user_id = ${userId} and b.status = 'confirmed')
     order by e.starts_at limit ${limit}`;
 }
@@ -268,4 +289,15 @@ export async function getSeatsByIds(eventId: string, ids: string[]) {
     from seats s join seat_sections ss on ss.id = s.section_id
     where s.event_id = ${eventId} and s.id in ${sql(ids)}
     order by ss.sort, s.row_label, s.seat_number`;
+}
+
+/** Performers on upcoming live events, most-booked first, for "Popular artists". */
+export async function popularArtists(limit = 10) {
+  return sql<{ name: string; image_url: string | null; events: number }[]>`
+    select a->>'name' as name, max(a->>'image_url') as image_url, count(distinct e.id)::int as events
+    from events e join organisers o on o.id = e.organiser_id left join event_categories c on c.id = e.category_id
+    cross join lateral jsonb_array_elements(e.lineup) a
+    where e.status = 'published' and e.ends_at > now() and o.status = 'approved' and coalesce(c.active, true) and coalesce(a->>'name', '') <> ''
+    group by a->>'name'
+    order by count(distinct e.id) desc, max(e.view_count) desc, a->>'name' limit ${limit}`;
 }

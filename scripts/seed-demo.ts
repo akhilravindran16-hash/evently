@@ -78,54 +78,81 @@ export const PHOTOS = {
   sax: "1415201364774-f6f0bb35f28f", trumpet: "1511192336575-5a79af67a629", curtain: "1514306191717-452ec28c7814", curtainGold: "1565798846807-2af22c843402",
   auditorium: "1573901715464-3abada6ceed0", redSeats: "1759103570737-8485420df3a5", laugh: "1527224857830-43a7acc85260", mic: "1683304554869-8a871c913096",
   gallery: "1569783721854-33a99b4c0bae", pottery: "1595351298020-038700609878", neonPortrait: "1553880607-dbed5f97aba4", blueStage: "1563841930606-67e2bce48b78",
+  theatreStage: "1576724196706-3f23f51ea351", stageSet: "1558970439-add78fc68990", silhouettes: "1503095396549-807759245b35", ballet: "1508807526345-15e9b5f4eaff",
+  balletSolo: "1619445704651-098bc122b05d", balletBw: "1758670334659-5a58d87fb8d7", acrobats: "1761747471006-6e5e533e5b6b", bigTop: "1678270852355-7f2bbbe8811e",
+  dance: "1547153760-18fc86324498", danceSolo: "1579539760267-b2e78d9d735e", boxingWalk: "1552072092-7f9b8d63efcb", boxingArena: "1509563268479-0f004cf3f58b",
+  boxingRing: "1762336219284-a0a5488342a0", football: "1782355341395-78f9a62428ef", stadium: "1522778119026-d647f0596c20", confetti: "1533174072545-7a4b6ad7a6c3",
+  sunsetFest: "1787169143208-455decfe5da7", crowdSurf: "1761607531543-ddcda5a7d677", singer: "1493225457124-a3eb161ffa5f",
 };
 const P = PHOTOS;
 
 const events: E[] = [
-  { slug: "rooftop-sessions", title: "Rooftop Sessions", summary: "Sunset beats, skyline views and a specially curated lineup of local and international DJs.", cat: "music", org: 0, days: 2, hour: 17, hours: 5, featured: 1, age: 18, tags: ["Nightlife"],
+  { slug: "rooftop-sessions", title: "Rooftop Sessions", summary: "Sunset beats, skyline views and a specially curated lineup of local and international DJs.", cat: "concerts", org: 0, days: 2, hour: 17, hours: 5, featured: 1, age: 18, tags: ["Nightlife"],
     img: P.djPurple, gallery: [P.crowdHands, P.festivalLights, P.heartHands],
     lineup: [{ name: "Róisín Vale", role: "Headliner", time: "21:30", image_url: u(P.festivalLights, 400) }, { name: "Kofi & Mara", role: "B2B set", time: "20:00", image_url: u(P.djClub, 400) }, { name: "Late Tram", role: "Warm-up", time: "18:00", image_url: u(P.crowdRed, 400) }],
     loc: { type: "venue", name: "The Dean Rooftop", address: "33 Harcourt St", city: "Dublin", lat: 53.3348, lng: -6.2635 },
     tickets: [{ name: "Early Bird", price: 1500, qty: 60, kind: "early_bird", desc: "Limited release", sold: 60 }, { name: "General Admission", price: 2000, qty: 180, desc: "Entry to the event", sold: 121 }, { name: "VIP", price: 3500, qty: 40, kind: "vip", desc: "Fast track entry, private bar & rooftop area", sold: 18 }] },
-  { slug: "street-food-festival", title: "Street Food Festival", summary: "Forty traders, live music and a craft beer garden over two days.", cat: "festivals", org: 2, days: 3, hour: 11, hours: 9, featured: 2,
-    img: P.foodMarket, gallery: [P.skewers, P.toast],
-    loc: { type: "address", name: "Smithfield Square", city: "Dublin", lat: 53.3487, lng: -6.2779 }, tickets: [{ name: "Free entry", price: 0, qty: 3000, kind: "free", desc: "Walk-up entry, register to skip the queue", sold: 1240 }, { name: "Tasting pass", price: 2500, qty: 400, desc: "Five tasting tokens and a festival tote", sold: 166 }] },
-  { slug: "swing-and-strings", title: "Swing & Strings: A Night of Jazz", summary: "A sixteen-piece big band plays Ellington, Basie and new Irish jazz. Reserved seating: pick your seats on the seat map.", cat: "music", org: 1, days: 6, hour: 19, hours: 3, featured: 3,
+  { slug: "swing-and-strings", title: "Swing & Strings: A Night of Jazz", summary: "A sixteen-piece big band plays Ellington, Basie and new Irish jazz. Reserved seating: pick your seats on the seat map.", cat: "concerts", org: 1, days: 6, hour: 19, hours: 3, featured: 3,
     img: P.sax, gallery: [P.trumpet, P.auditorium, P.curtainGold], seating: { kind: "theatre" },
     lineup: [{ name: "Liffey Big Band", role: "16-piece orchestra", time: "19:30", image_url: u(P.sax, 400) }, { name: "Nadia Brennan", role: "Vocals", time: "20:45", image_url: u(P.trumpet, 400) }],
     loc: { type: "venue", name: "Liffey Playhouse", address: "12 Essex Quay", city: "Dublin", lat: 53.3449, lng: -6.2688 },
     tickets: [{ name: "Premium Stalls", price: 4500, qty: 0, desc: "Rows A–C, centre block", max: 8 }, { name: "Stalls", price: 3200, qty: 0, desc: "Rows A–J", max: 8 }, { name: "Balcony", price: 2200, qty: 0, desc: "Rows K–M, raised view", max: 8 }] },
-  { slug: "community-choir-christmas", title: "Community Choir: Christmas Carols", summary: "Sixty voices, mulled apple juice and a sing-along finale. Free, with reserved seats so nobody has to queue in the cold.", cat: "community", org: 2, days: 9, hour: 18, hours: 2,
+  { slug: "community-choir-christmas", title: "Community Choir: Christmas Carols", summary: "Sixty voices, mulled apple juice and a sing-along finale. Free, with reserved seats so nobody has to queue in the cold.", cat: "concerts", org: 2, days: 9, hour: 18, hours: 2,
     img: P.curtain, gallery: [P.redSeats], seating: { kind: "hall" },
     loc: { type: "venue", name: "Liffey Playhouse", address: "12 Essex Quay", city: "Dublin", lat: 53.3449, lng: -6.2688 },
     tickets: [{ name: "Free seat", price: 0, qty: 0, kind: "free", desc: "Reserved seat, one per person", max: 6 }] },
-  { slug: "house-nights", title: "House Nights", summary: "Deep, soulful house in an intimate basement room until late.", cat: "nightlife", org: 0, days: 2, hour: 22, hours: 5, featured: 4, age: 18, tags: ["Music"],
+  { slug: "house-nights", title: "House Nights", summary: "Deep, soulful house in an intimate basement room until late.", cat: "concerts", org: 0, days: 2, hour: 22, hours: 5, featured: 4, age: 18, tags: ["Music"],
     img: P.crowdRed, gallery: [P.techno, P.dancing],
     lineup: [{ name: "Deep Harbour", role: "Resident", time: "22:00" }, { name: "Saoirse K", role: "Guest", time: "00:30" }],
     loc: { type: "venue", name: "Index", address: "Dame Lane", city: "Dublin", lat: 53.3441, lng: -6.2643 }, tickets: [{ name: "General Admission", price: 1800, qty: 250, desc: "Entry before 1am", sold: 140 }] },
   { slug: "comedy-cellar", title: "Comedy Cellar", summary: "Four rising stand-ups and a headliner in a candlelit cellar.", cat: "comedy", org: 0, days: 4, hour: 20, hours: 2, age: 16,
     img: P.laugh, gallery: [P.mic],
     loc: { type: "venue", name: "The Workman's Cellar", address: "10 Wellington Quay", city: "Dublin", lat: 53.3455, lng: -6.2652 }, tickets: [{ name: "Standard", price: 1600, qty: 90, kind: "standard", sold: 44 }] },
-  { slug: "gallery-late", title: "Gallery Late", summary: "After-hours exhibition, live drawing and a DJ in the atrium.", cat: "arts-culture", org: 1, days: 5, hour: 18, hours: 4,
-    img: P.gallery, loc: { type: "venue", name: "Temple Bar Gallery", city: "Dublin", lat: 53.3454, lng: -6.2635 }, tickets: [{ name: "Entry", price: 800, qty: 200, sold: 20 }] },
-  { slug: "creative-workshop-ceramics", title: "Creative Workshop: Ceramics", summary: "Learn to throw on the wheel. All materials and firing included.", cat: "workshops", org: 1, days: 10, hour: 13, hours: 3,
-    img: P.pottery, loc: { type: "address", name: "Clay Studio", address: "Unit 4, Portobello Yard", city: "Dublin", lat: 53.3315, lng: -6.2691 }, capacity: 10, tickets: [{ name: "Workshop place", price: 6500, qty: 10, sold: 7 }] },
-  { slug: "jazz-in-the-courtyard", title: "Jazz in the Courtyard", summary: "A trio under festoon lights in a hidden Georgian courtyard.", cat: "music", org: 0, days: 7, hour: 19, hours: 3,
+  { slug: "jazz-in-the-courtyard", title: "Jazz in the Courtyard", summary: "A trio under festoon lights in a hidden Georgian courtyard.", cat: "concerts", org: 0, days: 7, hour: 19, hours: 3,
     img: P.trumpet, loc: { type: "private", name: "A private courtyard, Dublin 2", city: "Dublin", lat: 53.3382, lng: -6.2591, note: "Exact address is sent with your tickets." }, capacity: 60, tickets: [{ name: "General Admission", price: 2200, qty: 60, sold: 31 }] },
-  { slug: "pasta-and-wine-supper", title: "Pasta & Wine Supper", summary: "Five courses of handmade pasta with natural wine pairings at a long shared table.", cat: "food-drink", org: 2, days: 8, hour: 18, hours: 3,
-    img: P.toast, loc: { type: "venue", name: "Luca's", address: "Camden St", city: "Dublin", lat: 53.3346, lng: -6.2649 }, capacity: 24, tickets: [{ name: "Seat at the table", price: 4900, qty: 24, sold: 19 }] },
-  { slug: "founders-breakfast", title: "Founders' Breakfast", summary: "Coffee, pastries and honest conversation for early-stage founders.", cat: "networking", org: 1, days: 5, hour: 7, hours: 2,
-    img: P.toast, loc: { type: "meeting_point", name: "Meet at the Grand Canal Square fountain", city: "Dublin", lat: 53.3394, lng: -6.2378, note: "Look for the lime green umbrella." }, tickets: [{ name: "RSVP", price: 0, qty: 40, kind: "free", sold: 22 }] },
-  { slug: "belfast-techno-warehouse", title: "Warehouse Techno", summary: "Twelve hours, two rooms, one warehouse by the docks.", cat: "nightlife", org: 3, days: 9, hour: 21, hours: 8, age: 18, tz: "Europe/London", currency: "GBP",
+  { slug: "belfast-techno-warehouse", title: "Warehouse Techno", summary: "Twelve hours, two rooms, one warehouse by the docks.", cat: "concerts", org: 3, days: 9, hour: 21, hours: 8, age: 18, tz: "Europe/London", currency: "GBP",
     img: P.techno, gallery: [P.greenLights], loc: { type: "venue", name: "Sarajevo Warehouse", city: "Belfast", country: "GB", lat: 54.6056, lng: -5.9188 }, tickets: [{ name: "Tier 1", price: 2000, qty: 300, kind: "early_bird", sold: 300 }, { name: "Tier 2", price: 2500, qty: 400, sold: 210 }] },
-  { slug: "manchester-indie-night", title: "Indie All-Dayer", summary: "Eight bands across two stages in the Northern Quarter.", cat: "music", org: 3, days: 18, hour: 15, hours: 9, tz: "Europe/London", currency: "GBP",
+  { slug: "manchester-indie-night", title: "Indie All-Dayer", summary: "Eight bands across two stages in the Northern Quarter.", cat: "concerts", org: 3, days: 18, hour: 15, hours: 9, tz: "Europe/London", currency: "GBP",
     img: P.warmStage, loc: { type: "venue", name: "Band on the Wall", city: "Manchester", country: "GB", lat: 53.4855, lng: -2.2346 }, tickets: [{ name: "Day ticket", price: 2800, qty: 500, sold: 120 }] },
   { slug: "cork-summer-festival", title: "Leeside Lights Festival", summary: "Three stages, food trucks and a light show over the river.", cat: "festivals", org: 3, days: 12, hour: 14, hours: 9,
     img: P.festivalLights, gallery: [P.stageGold, P.blueStage], loc: { type: "address", name: "Marina Park", city: "Cork", lat: 51.8986, lng: -8.4361 }, tickets: [{ name: "Day pass", price: 3900, qty: 2000, sold: 640 }] },
-  { slug: "galway-gig-night", title: "Galway Gig Night", summary: "Four local bands, one loud room on Shop Street.", cat: "music", org: 2, days: 15, hour: 20, hours: 4,
+  { slug: "galway-gig-night", title: "Galway Gig Night", summary: "Four local bands, one loud room on Shop Street.", cat: "concerts", org: 2, days: 15, hour: 20, hours: 4,
     img: P.crowdStage, loc: { type: "venue", name: "The Loft", city: "Galway", lat: 53.2729, lng: -9.0532 }, tickets: [{ name: "General Admission", price: 1400, qty: 220, sold: 60 }] },
-  { slug: "london-design-talks", title: "Design Talks: Type & Tone", summary: "Three type designers on building voice through letterforms.", cat: "networking", org: 3, days: 13, hour: 18, hours: 3, tz: "Europe/London", currency: "GBP",
-    img: P.neonPortrait, loc: { type: "venue", name: "Clerkenwell Studio", city: "London", country: "GB", lat: 51.5246, lng: -0.1055 }, tickets: [{ name: "Standard", price: 1200, qty: 120, kind: "standard", sold: 64 }, { name: "Members", price: 0, qty: 30, kind: "free", visibility: "code_only", code: "MEMBERS", sold: 4 }] },
+  { slug: "the-importance-of-being-earnest", title: "The Importance of Being Earnest", summary: "Oscar Wilde's sharpest comedy of manners, in a sparkling new production. Reserved seating: pick your seats on the seat map.", cat: "theatre", org: 1, days: 11, hour: 19, hours: 3, featured: 5,
+    img: P.theatreStage, gallery: [P.stageSet, P.silhouettes], seating: { kind: "theatre" },
+    lineup: [{ name: "Playhouse Company", role: "Ensemble", time: "19:30", image_url: u(P.silhouettes, 400) }],
+    loc: { type: "venue", name: "Liffey Playhouse", address: "12 Essex Quay", city: "Dublin", lat: 53.3449, lng: -6.2688 },
+    tickets: [{ name: "Premium Stalls", price: 5200, qty: 0, desc: "Rows A–C, centre block", max: 8 }, { name: "Stalls", price: 3800, qty: 0, desc: "Rows A–J", max: 8 }, { name: "Balcony", price: 2600, qty: 0, desc: "Rows K–M, raised view", max: 8 }] },
+  { slug: "swan-lake-ballet", title: "Swan Lake", summary: "Tchaikovsky's classic danced by a company of thirty with a live orchestra.", cat: "theatre", org: 1, days: 16, hour: 19, hours: 3,
+    img: P.ballet, gallery: [P.balletSolo, P.balletBw],
+    loc: { type: "venue", name: "Liffey Playhouse", address: "12 Essex Quay", city: "Dublin", lat: 53.3449, lng: -6.2688 },
+    tickets: [{ name: "Standard", price: 3500, qty: 400, kind: "standard", desc: "Unreserved seating, doors 18:30", sold: 150 }, { name: "Concession", price: 2400, qty: 80, desc: "Students and over-65s, ID at the door", sold: 30 }] },
+  { slug: "lumen-circus", title: "Lumen: A Circus of Light", summary: "Acrobats, aerialists and a hundred moving lights under the big top.", cat: "live-shows", org: 2, days: 13, hour: 15, hours: 2, featured: 6,
+    img: P.acrobats, gallery: [P.bigTop],
+    loc: { type: "address", name: "Big Top, Merrion Square", city: "Dublin", lat: 53.3394, lng: -6.2491 },
+    tickets: [{ name: "Adult", price: 2900, qty: 600, sold: 210 }, { name: "Child (under 14)", price: 1500, qty: 300, sold: 80 }, { name: "Family (2 adults, 2 children)", price: 7900, qty: 100, kind: "group", admits: 4, desc: "One ticket admits four", sold: 20 }] },
+  { slug: "contemporary-dance-night", title: "Moonlight: Contemporary Dance", summary: "Three new works from Irish choreographers, performed in the round.", cat: "live-shows", org: 1, days: 19, hour: 20, hours: 2,
+    img: P.dance, gallery: [P.danceSolo],
+    loc: { type: "venue", name: "Project Arts Centre", address: "39 East Essex St", city: "Dublin", lat: 53.3452, lng: -6.2662 },
+    tickets: [{ name: "General Admission", price: 2200, qty: 180, sold: 40 }] },
+  { slug: "docklands-fight-night", title: "Docklands Fight Night", summary: "Eight bouts of professional boxing, headlined by the Irish middleweight title.", cat: "sports", org: 3, days: 17, hour: 19, hours: 4, age: 16,
+    img: P.boxingWalk, gallery: [P.boxingArena, P.boxingRing],
+    loc: { type: "venue", name: "Docklands Arena", city: "Dublin", lat: 53.3475, lng: -6.2285 },
+    tickets: [{ name: "Upper Tier", price: 3500, qty: 1500, sold: 600 }, { name: "Floor", price: 6500, qty: 400, sold: 220 }, { name: "Ringside VIP", price: 15000, qty: 60, kind: "vip", desc: "Ringside seat, hospitality and a meet & greet", sold: 18 }] },
+  { slug: "liffey-derby", title: "The Liffey Derby", summary: "North side against south side under the floodlights. Family stand available.", cat: "sports", org: 2, days: 8, hour: 19, hours: 2,
+    img: P.football, gallery: [P.stadium],
+    loc: { type: "venue", name: "Riverside Park Stadium", city: "Dublin", lat: 53.3536, lng: -6.2425 },
+    tickets: [{ name: "Home Stand", price: 1800, qty: 4000, sold: 2100 }, { name: "Family Stand", price: 1200, qty: 1000, desc: "Alcohol-free, under-16s go half price", sold: 400 }] },
+  { slug: "summer-sound-festival", title: "Summer Sound Festival", summary: "Two days, three stages and forty artists by the sea in Bray.", cat: "festivals", org: 0, days: 21, hour: 12, hours: 11, featured: 2,
+    img: P.confetti, gallery: [P.sunsetFest, P.crowdSurf],
+    lineup: [{ name: "Harbour Lights", role: "Headliner", time: "21:30", image_url: u(P.singer, 400) }, { name: "Róisín Vale", role: "Main stage", time: "19:45", image_url: u(P.festivalLights, 400) }, { name: "Kofi & Mara", role: "Tent stage", time: "18:00", image_url: u(P.djClub, 400) }],
+    loc: { type: "address", name: "Bray Seafront", city: "Bray", lat: 53.2028, lng: -6.0983 },
+    tickets: [{ name: "Day Ticket", price: 5900, qty: 3000, sold: 1200 }, { name: "Weekend Ticket", price: 9900, qty: 2000, sold: 950 }, { name: "VIP Weekend", price: 18900, qty: 200, kind: "vip", desc: "VIP viewing deck, bars and toilets", sold: 60 }] },
+  { slug: "late-laughs-galway", title: "Late Laughs", summary: "Galway's longest-running comedy club: four acts, one MC, no heckling (much).", cat: "comedy", org: 2, days: 6, hour: 21, hours: 2, age: 18,
+    img: P.mic, loc: { type: "venue", name: "The Crane Loft", city: "Galway", lat: 53.2714, lng: -9.0566 }, tickets: [{ name: "Standard", price: 1500, qty: 120, kind: "standard", sold: 70 }] },
+  { slug: "harbour-lights-live", title: "Harbour Lights: Live in Cork", summary: "The Cork five-piece play their new album in full, plus the hits.", cat: "concerts", org: 3, days: 10, hour: 20, hours: 3,
+    img: P.singer, gallery: [P.yellowStage], loc: { type: "venue", name: "Leeside Music Hall", city: "Cork", lat: 51.8979, lng: -8.4706 },
+    tickets: [{ name: "Standing", price: 3200, qty: 1200, sold: 700 }, { name: "Seated Balcony", price: 3900, qty: 300, desc: "Unreserved seats on the balcony", sold: 120 }] },
 ];
 
 /** Seat layouts. Stalls rows curve gently towards the stage, with two aisles; the balcony sits behind. */
@@ -180,16 +207,16 @@ async function main() {
   const [pro] = await sql<{ id: string }[]>`select id from subscription_plans where code = 'pro'`;
   const orgDefs = [
     { slug: "skyline-sound", name: "Skyline Sound", kind: "business", owner: alex, country: "IE", bio: "Rooftop parties and late-night sessions across Dublin.", plan: free.id },
-    { slug: "maker-collective", name: "Maker Collective", kind: "business", owner: maya, country: "IE", bio: "Workshops, markets and creative evenings.", plan: free.id },
-    { slug: "cian-hosts", name: "Cian Hosts", kind: "individual", owner: cian, country: "IE", bio: "Supper clubs, swims and good company.", plan: free.id },
-    { slug: "northern-lights-events", name: "Northern Lights Events", kind: "business", owner: priya, country: "GB", bio: "Club nights and talks in Belfast, London and Manchester.", plan: pro.id },
+    { slug: "maker-collective", name: "Playhouse Productions", kind: "business", owner: maya, country: "IE", bio: "Theatre, dance and concerts at the Liffey Playhouse.", plan: free.id },
+    { slug: "cian-hosts", name: "West Coast Live", kind: "business", owner: cian, country: "IE", bio: "Comedy, gigs, sport and big shows from Galway to Dublin.", plan: free.id },
+    { slug: "northern-lights-events", name: "Northern Lights Live", kind: "business", owner: priya, country: "GB", bio: "Concerts, club nights and fight nights in Belfast, Manchester, Cork and Dublin.", plan: pro.id },
   ];
   const orgIds: string[] = [];
   for (const o of orgDefs) {
     const [row] = await sql<{ id: string }[]>`
       insert into organisers (slug, name, kind, contact_email, country, status, bio, plan_id, verified_at, created_by)
       values (${o.slug}, ${o.name}, ${o.kind}, ${contentOnly ? `${o.slug}@example.com` : `${o.slug}@tivio.test`}, ${o.country}, 'approved', ${o.bio}, ${o.plan}, now(), ${o.owner})
-      on conflict (slug) do update set name = excluded.name returning id`;
+      on conflict (slug) do update set name = excluded.name, bio = excluded.bio returning id`;
     orgIds.push(row.id);
     await sql`insert into organiser_members (organiser_id, user_id, role) values (${row.id}, ${o.owner}, 'owner') on conflict do nothing`;
     // Demo connected account placeholder: marked pending, so paid checkout stays disabled until real Stripe onboarding.
@@ -201,6 +228,15 @@ async function main() {
   }
 
   const cats = new Map((await sql<{ id: number; slug: string }[]>`select id, slug from event_categories`).map((c) => [c.slug, c.id]));
+  // Keep earlier showcase events in line with the live-entertainment focus: retire the
+  // non-entertainment ones (only if nobody booked them) and move the rest to the new categories.
+  const retired = ["street-food-festival", "gallery-late", "creative-workshop-ceramics", "pasta-and-wine-supper", "founders-breakfast", "london-design-talks", "sea-swim-social", "supper-club-galway", "birthday-on-the-roof", "synth-workshop", "park-picnic-social", "five-a-side-cup", "the-vinyl-market", "online-mixing-masterclass", "cork-poetry-evening"];
+  await sql`update events set status = 'draft' where slug in ${sql(retired)} and organiser_id in ${sql(orgIds)} and status = 'published'
+            and not exists (select 1 from bookings b where b.event_id = events.id)`;
+  for (const e of events) {
+    const cat = cats.get(e.cat);
+    if (cat) await sql`update events set category_id = ${cat} where slug = ${e.slug} and organiser_id in ${sql(orgIds)} and category_id is distinct from ${cat}`;
+  }
   const [ruleRow] = await sql`select v.* , c.name from fee_configurations c join fee_versions v on v.fee_configuration_id = c.id where c.scope = 'global' and c.active order by v.version desc limit 1`;
   const rule: FeeRule = {
     feeVersionId: ruleRow.id, configurationName: ruleRow.name, scope: "global", percentBps: ruleRow.percent_bps, fixedCents: ruleRow.fixed_cents,
