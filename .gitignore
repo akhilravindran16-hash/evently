@@ -44,3 +44,4 @@ next-env.d.ts
 .env.example.local
 /test-results
 /playwright-report
+/public/uploads

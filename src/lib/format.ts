@@ -29,6 +29,10 @@ export function money(cents: number, currency = "EUR") {
   if (cents === 0) return "Free";
   return new Intl.NumberFormat("en-IE", { style: "currency", currency, minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 }
+/** Financial amount: never shows "Free", whole numbers without decimals. */
+export function amount(cents: number, currency = "EUR") {
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency, minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(cents / 100);
+}
 export function moneyExact(cents: number, currency = "EUR") {
   return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(cents / 100);
 }

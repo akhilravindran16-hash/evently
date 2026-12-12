@@ -11,7 +11,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Most screens are personalised or inventory-driven, so pages render per request.
   cacheComponents: false,
+  devIndicators: false,
   poweredByHeader: false,
+  // Image uploads go through Server Actions. Vercel caps request bodies at 4.5 MB, so stay under it.
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
   },

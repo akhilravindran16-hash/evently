@@ -119,7 +119,7 @@ async function main() {
   const [free] = await sql<{ id: string }[]>`select id from subscription_plans where code = 'free'`;
   const [pro] = await sql<{ id: string }[]>`select id from subscription_plans where code = 'pro'`;
   const orgDefs = [
-    { slug: "skyline-sound", name: "Skyline Sound", kind: "business", owner: alex, country: "IE", bio: "Rooftop parties and late-night sessions across Dublin.", plan: pro.id },
+    { slug: "skyline-sound", name: "Skyline Sound", kind: "business", owner: alex, country: "IE", bio: "Rooftop parties and late-night sessions across Dublin.", plan: free.id },
     { slug: "maker-collective", name: "Maker Collective", kind: "business", owner: maya, country: "IE", bio: "Workshops, markets and creative evenings.", plan: free.id },
     { slug: "cian-hosts", name: "Cian Hosts", kind: "individual", owner: cian, country: "IE", bio: "Supper clubs, swims and good company.", plan: free.id },
     { slug: "northern-lights-events", name: "Northern Lights Events", kind: "business", owner: priya, country: "GB", bio: "Club nights and talks in Belfast, London and Manchester.", plan: pro.id },
@@ -181,7 +181,7 @@ async function main() {
         const fees = calculateFees({ currency: e.currency ?? "EUR", lines: [{ ticketTypeId: tt.id, name: t.name, unitPriceCents: t.price, quantity: q }], rule });
         const buyer = n === 3 && !samBought.has(e.slug) && samEvents.has(e.slug) ? (samBought.add(e.slug), customer) : null;
         const email = buyer ? "sam@evently.test" : `guest${n}.${e.slug}@example.com`;
-        const created = new Date(Date.now() - Math.random() * 30 * day);
+        const created = new Date(Date.now() - Math.pow(Math.random(), 1.5) * 60 * day); // more sales recently, like a growing organiser
         const [b] = await sql<{ id: string }[]>`
           insert into bookings (reference, event_id, organiser_id, user_id, email, full_name, status, currency, subtotal_cents, discount_cents, platform_fee_cents,
             platform_fee_tax_cents, customer_fee_cents, total_cents, organiser_net_cents, platform_net_cents, processing_fee_estimate_cents, processing_fee_actual_cents,
