@@ -16,6 +16,8 @@ import { LinkButton } from "@/components/ui/button";
 /** Licensed photography (Unsplash License), see docs/photo-credits.md. */
 const ux = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
 const HERO = "1596807323443-a1528e2cd0ec";
+/** Wide concert crowd for the short desktop hero (the portrait singer crops badly there). */
+const HERO_DESKTOP = "1540039155733-5bb30b53aa14";
 const PAGE_SIZE = 12;
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
 
@@ -91,8 +93,8 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
 
       {/* Desktop: hero with one search bar (text, city, date), category tiles and featured events. */}
       <section className="relative isolate hidden overflow-hidden md:block">
-        <div className="absolute inset-y-0 right-0 -z-10 w-[58%]">
-          <Image src={ux(HERO, 1800)} alt="A singer performing under purple stage lights" fill priority sizes="60vw" className="object-cover object-[50%_35%]" />
+        <div className="absolute inset-y-0 right-0 -z-10 w-[62%]">
+          <Image src={ux(HERO_DESKTOP, 1800)} alt="A crowd with raised hands under purple stage lights" fill priority sizes="60vw" className="object-cover object-[50%_60%]" />
           <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />
         </div>

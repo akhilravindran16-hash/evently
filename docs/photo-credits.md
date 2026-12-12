@@ -27,3 +27,4 @@ Demo and brand photos are free photos from [Unsplash](https://unsplash.com), use
 | Home hero (phones and desktop) | Unsplash contributor | photo-1596807323443-a1528e2cd0ec |
 | Phone splash screen | Aleksandr Popov | photo-1516450360452-9312f5e86fc7 |
 | Indian events demo set (concert, drama, tribute, dance, festival) | Unsplash contributors | see `PHOTOS` in scripts/seed-demo.ts |
+| Desktop home hero | ActionVance | photo-1540039155733-5bb30b53aa14 |
