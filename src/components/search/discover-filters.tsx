@@ -4,10 +4,8 @@ import { useTransition } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export const WHEN = [
-  { v: "", l: "Any date" }, { v: "today", l: "Today" }, { v: "tomorrow", l: "Tomorrow" }, { v: "weekend", l: "This weekend" }, { v: "week", l: "Next 7 days" }, { v: "month", l: "Next 30 days" },
-];
-export const PRICE = [{ v: "", l: "Any price" }, { v: "20", l: "Under €20" }, { v: "50", l: "Under €50" }, { v: "100", l: "Under €100" }];
+export { WHEN, PRICE } from "@/lib/filter-options";
+import { WHEN, PRICE } from "@/lib/filter-options";
 
 /**
  * Filters for the "Discover all events" grid: city, date, category, price, free and availability.

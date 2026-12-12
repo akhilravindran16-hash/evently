@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/states";
 
-export function LoginForm({ next, defaultEmail, mode, supabase, devAuth, initialError }: { next: string; defaultEmail: string; mode: "signin" | "signup"; supabase: boolean; devAuth: boolean; initialError: string | null }) {
+export function LoginForm({ next, defaultEmail, mode, supabase, devAuth, initialError, google = false }: { next: string; defaultEmail: string; mode: "signin" | "signup"; supabase: boolean; devAuth: boolean; initialError: string | null; google?: boolean }) {
   const [state, action, pending] = useActionState(signIn, initialError ? { error: initialError } : null);
   const [usePassword, setUsePassword] = useState(false);
   const [m, setM] = useState(mode);
@@ -32,10 +32,12 @@ export function LoginForm({ next, defaultEmail, mode, supabase, devAuth, initial
       {supabase ? (
         <div className="flex flex-col gap-3">
           <button type="button" className="text-sm text-muted hover:text-fg" onClick={() => setUsePassword((v) => !v)}>{usePassword ? "Use a sign-in link instead" : "Use a password instead"}</button>
-          <form action={signInWithGoogle}>
-            <input type="hidden" name="next" value={next} />
-            <Button variant="secondary" size="lg" className="w-full">Continue with Google</Button>
-          </form>
+          {google ? (
+            <form action={signInWithGoogle}>
+              <input type="hidden" name="next" value={next} />
+              <Button variant="secondary" size="lg" className="w-full">Continue with Google</Button>
+            </form>
+          ) : null}
           <button type="button" className="text-sm text-muted hover:text-fg" onClick={() => setM(m === "signup" ? "signin" : "signup")}>{m === "signup" ? "Already have an account? Log in" : "New here? Create an account"}</button>
         </div>
       ) : null}

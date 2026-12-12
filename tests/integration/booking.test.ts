@@ -27,7 +27,8 @@ describe("general admission without a venue", () => {
     const { eventId, ticketTypeIds } = await createEvent(organiserId);
     const r = await reserveBooking({ eventId, items: [{ ticketTypeId: ticketTypeIds[0], quantity: 3 }], buyer: buyer(), userId: null, idempotencyKey: uniq() });
     expect(r.status).toBe("awaiting_payment");
-    expect(r.totalCents).toBe(6000 + 3 * 100 + 50 * 3 + Math.floor(((300 + 150) * 2300 + 5000) / 10000));
+    // Default fee: 2% of €60 (€1.20), no fixed part, plus 23% VAT on the fee, rounded half up.
+    expect(r.totalCents).toBe(6000 + 120 + Math.floor((120 * 2300 + 5000) / 10000));
     expect(await inventory(ticketTypeIds[0])).toMatchObject({ sold: 0, held: 3 });
     expect(await sql`select 1 from tickets where booking_id = ${r.bookingId}`).toHaveLength(0);
 

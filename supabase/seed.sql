@@ -42,11 +42,11 @@ begin
   if not exists (select 1 from fee_configurations where scope = 'global' and active) then
     insert into fee_configurations (name, scope) values ('Standard platform fee', 'global') returning id into cfg;
     insert into fee_versions (fee_configuration_id, version, percent_bps, fixed_cents, min_cents, max_cents, fee_bearer, tax_rate_bps, processing_percent_bps, processing_fixed_cents, notes)
-    values (cfg, 1, 500, 50, null, null, 'customer', 2300, 150, 25, 'Launch pricing');
+    values (cfg, 1, 200, 0, null, null, 'customer', 2300, 150, 25, '2% commission');
   end if;
   if not exists (select 1 from fee_configurations where scope = 'country' and country = 'GB' and active) then
     insert into fee_configurations (name, scope, country) values ('UK platform fee', 'country', 'GB') returning id into cfg;
     insert into fee_versions (fee_configuration_id, version, percent_bps, fixed_cents, fee_bearer, tax_rate_bps, processing_percent_bps, processing_fixed_cents, notes)
-    values (cfg, 1, 500, 40, 'customer', 2000, 150, 20, 'UK launch pricing');
+    values (cfg, 1, 200, 0, 'customer', 2000, 150, 20, '2% commission');
   end if;
 end $$;

@@ -1,4 +1,5 @@
 "use server";
+import { googleSignInEnabled } from "@/lib/auth/providers";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -54,7 +55,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
 
 export async function signInWithGoogle(form: FormData) {
   const next = safeNext(form.get("next"));
-  if (!env.supabase.configured) redirect(`/login?error=google_unavailable`);
+  if (!env.supabase.configured || !(await googleSignInEnabled())) redirect(`/login?error=google_unavailable`);
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(next)}` } });
   if (error || !data.url) redirect(`/login?error=google_unavailable`);
