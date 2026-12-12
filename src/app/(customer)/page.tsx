@@ -96,25 +96,25 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
           <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />
         </div>
-        <div className="page flex flex-col gap-5 pt-14 pb-14 lg:pt-20 lg:pb-16">
-          <p className="flex items-center gap-3 text-[13px] font-semibold tracking-[0.14em] uppercase"><span className="h-px w-8 bg-accent" />Exciting events in Ireland</p>
-          <h1 className="text-[3rem] leading-[1.02] font-bold tracking-[-0.035em] lg:text-[3.5rem]">Discover Exciting<br /><span className="text-accent">Live Events</span> in Ireland</h1>
-          <p className="max-w-md text-lg leading-snug text-fg/85">Concerts, comedy, theatre and festivals from the best performers, all in one place.</p>
+        <div className="page flex flex-col gap-3 pt-8 pb-7 lg:pt-10 lg:pb-8">
+          <p className="flex items-center gap-3 text-[12px] font-semibold tracking-[0.14em] uppercase"><span className="h-px w-8 bg-accent" />Exciting events in Ireland</p>
+          <h1 className="text-[2.25rem] leading-[1.05] font-bold tracking-[-0.035em] lg:text-[2.6rem]">Discover Exciting<br /><span className="text-accent">Live Events</span> in Ireland</h1>
+          <p className="max-w-md text-[15px] leading-snug text-fg/80">Concerts, comedy, theatre and festivals from the best performers, all in one place.</p>
         </div>
       </section>
-      <div className="page hidden flex-col gap-12 pb-4 md:flex">
+      <div className="page hidden flex-col gap-8 pb-2 md:flex">
         {featured.length ? (
-          <section className="flex flex-col gap-5" aria-label="Featured events">
+          <section className="flex flex-col gap-3" aria-label="Featured events">
             <div className="flex items-end justify-between">
-              <h2 className="text-[1.75rem] font-semibold tracking-[-0.03em]">Featured Events</h2>
+              <h2 className="text-[1.4rem] font-semibold tracking-[-0.03em]">Featured Events</h2>
               <Link href="/events" className="flex items-center gap-1.5 text-[15px] font-medium text-accent hover:underline">View All Events <ArrowRight className="size-4" /></Link>
             </div>
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">{featured.map((e) => <FeaturedTile key={e.id} event={e} saved={saved.has(e.id)} />)}</div>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{featured.map((e) => <FeaturedTile key={e.id} event={e} saved={saved.has(e.id)} />)}</div>
           </section>
         ) : null}
       </div>
 
-      <div className="page flex flex-col gap-7 pt-3 md:gap-16 md:pt-14">
+      <div className="page flex flex-col gap-7 pt-3 md:gap-12 md:pt-10">
         {/* Coming up near you */}
         <section className="flex flex-col gap-3 md:gap-7" aria-label={`Coming up in ${city}`}>
           <SectionHeader eyebrow="Near you" title={`Coming up in ${city}`} className="[&_h2]:text-[20px] md:[&_h2]:text-[1.75rem]" action={<Link href={`/events?city=${encodeURIComponent(city)}`} className="flex shrink-0 items-center gap-1 text-sm font-medium text-fg/85 hover:text-accent">See all <ChevronRight className="size-4" /></Link>} />

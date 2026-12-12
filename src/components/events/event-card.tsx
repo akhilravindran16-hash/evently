@@ -113,23 +113,23 @@ export function Carousel({ children, className }: { children: React.ReactNode; c
 export function FeaturedTile({ event: e, saved }: { event: EventCardData; saved?: boolean }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-edge bg-surface transition hover:border-white/20">
-      <div className="relative aspect-[4/3] overflow-hidden bg-raised">
+      <div className="relative aspect-[16/10] overflow-hidden bg-raised">
         {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill sizes="(max-width: 1280px) 25vw, 320px" className="object-cover transition duration-500 group-hover:scale-[1.04]" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
         <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/20 to-transparent" />
-        <SaveButton eventId={e.id} saved={saved ?? false} size="sm" className="absolute top-3 right-3 z-10 size-9" />
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4">
-          {e.category_name ? <span className="rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-accent-ink">{e.category_name}</span> : null}
-          <h3 className="line-clamp-2 text-[20px] leading-tight font-bold tracking-[-0.02em]">
+        <SaveButton eventId={e.id} saved={saved ?? false} size="sm" className="absolute top-2 right-2 z-10 size-8" />
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-1.5 px-3.5 pb-2.5">
+          {e.category_name ? <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-ink">{e.category_name}</span> : null}
+          <h3 className="line-clamp-2 text-[16px] leading-tight font-bold tracking-[-0.02em]">
             <Link href={`/event/${e.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">{e.title}</Link>
           </h3>
         </div>
       </div>
-      <div className="flex items-end justify-between gap-3 px-4 pt-1 pb-4">
-        <div className="min-w-0 text-[13px] text-fg/85">
+      <div className="flex items-end justify-between gap-3 px-3.5 pt-1 pb-3">
+        <div className="min-w-0 text-[12px] text-fg/85">
           <p className="truncate">{shortDay(e.starts_at, e.timezone)} · {clock(e.starts_at, e.timezone)}</p>
           <p className="truncate text-muted">{placeLabel(e)}</p>
         </div>
-        {priceLabel(e) ? <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[13px] font-semibold text-accent-ink">{priceLabel(e)}</span> : null}
+        {priceLabel(e) ? <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-accent-ink">{priceLabel(e)}</span> : null}
       </div>
     </article>
   );
