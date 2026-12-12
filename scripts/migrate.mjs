@@ -18,8 +18,11 @@ files.push(["seed.sql", path.join(root, "supabase/seed.sql")]);
 
 const sql = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
 try {
-  await sql`create table if not exists public.schema_migrations (name text primary key, applied_at timestamptz not null default now())`;
-  await sql`alter table public.schema_migrations enable row level security`;
+  const [{ exists }] = await sql`select to_regclass('public.schema_migrations') is not null as exists`;
+  if (!exists) {
+    await sql`create table public.schema_migrations (name text primary key, applied_at timestamptz not null default now())`;
+    await sql`alter table public.schema_migrations enable row level security`;
+  }
   const done = new Set((await sql`select name from public.schema_migrations`).map((r) => r.name));
   for (const [name, file] of files) {
     if (done.has(name)) continue;
