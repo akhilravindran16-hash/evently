@@ -42,15 +42,15 @@ Verify your sending domain (SPF, DKIM, DMARC). Set `RESEND_API_KEY` and
 2. Add every variable from `.env.example` for Production (and Preview with test keys).
    Leave `ALLOW_DEV_AUTH` unset in production.
 3. Set the function region to `dub1`.
-4. Cron jobs are defined in `vercel.json`:
-   - every 5 minutes: `expire-holds`, `publish-scheduled`, `email-outbox` (+ web push)
-   - hourly: `reminders`
-   - daily 03:30 UTC: `maintenance`
-
-   Vercel signs cron requests with `CRON_SECRET`. The Hobby plan only runs crons
-   once a day, which is too slow for releasing ticket holds and sending emails:
-   use **Pro**, or call `/api/cron/<job>` from an external scheduler with
-   `Authorization: Bearer $CRON_SECRET`. Check Vercel's current cron limits for your plan.
+4. Cron jobs are defined in `vercel.json`. They are set to **once a day** so the
+   project deploys on the Hobby plan, which only allows daily crons. That works
+   for a launch because holds are also released inline at every booking attempt
+   and emails are sent immediately (the outbox job only retries failures).
+   Scheduled publishing and 24-hour reminders, however, need more frequent runs. On
+   **Pro**, change the schedules to: `*/5 * * * *` for `expire-holds`,
+   `publish-scheduled` and `email-outbox`; `0 * * * *` for `reminders`. Or call
+   `/api/cron/<job>` from an external scheduler with
+   `Authorization: Bearer $CRON_SECRET`. Vercel sends that header automatically.
 5. Add your domain and set `NEXT_PUBLIC_APP_URL` to it.
 
 ## 5. After the first deploy

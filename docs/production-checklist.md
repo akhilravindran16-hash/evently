@@ -40,7 +40,7 @@ Status key: [x] built and verified in this repository; [ ] needs action from you
 
 ## Operations
 
-- [ ] Vercel Pro (or an external scheduler) so cron jobs run every 5 minutes.
+- [ ] Vercel Pro (or an external scheduler), then switch `vercel.json` crons to 5-minute and hourly schedules (see deployment.md).
 - [ ] Error monitoring (e.g. Sentry) and log drains; alert on webhook failures and email failures shown in Admin > Reports.
 - [ ] Uptime checks on `/` and `/api/cron/*` results.
 - [ ] Support inbox and `supportEmail` platform setting.
