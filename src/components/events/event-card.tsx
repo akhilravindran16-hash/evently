@@ -34,26 +34,26 @@ function venueLine(e: Pick<EventCardData, "location_type" | "location_name" | "c
  * The one event card used across TIVIO.ie: 4:3 photo with the save heart, date in lime,
  * a two-line title, venue and city, and the starting price. Fixed text heights keep grids aligned.
  */
-export function EventCard({ event: e, saved, className, priority, sizes }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean; sizes?: string }) {
+export function EventCard({ event: e, saved, className, priority, sizes, compact }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean; sizes?: string; compact?: boolean }) {
   const avail = availability(e);
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-media bg-raised ring-1 ring-edge transition duration-300 group-hover:ring-white/15">
+      <div className={cn("relative overflow-hidden bg-raised ring-1 ring-edge transition duration-300 group-hover:ring-white/15", compact ? "aspect-square rounded-xl md:aspect-[4/3] md:rounded-media" : "aspect-[4/3] rounded-media")}>
         {e.cover_image_url ? (
           <Image src={e.cover_image_url} alt="" fill sizes={sizes ?? "(max-width: 768px) 72vw, (max-width: 1280px) 33vw, 300px"} priority={priority}
             className="object-cover transition duration-500 ease-out group-hover:scale-[1.04]" unoptimized={e.cover_image_url.endsWith(".svg")} />
         ) : null}
         <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/45 to-transparent" />
-        {avail ? <Badge tone={avail.tone} className="absolute top-3 left-3 bg-ink/70 backdrop-blur-md">{avail.label}</Badge> : null}
-        <SaveButton eventId={e.id} saved={saved ?? false} size="sm" className="absolute top-2.5 right-2.5 z-10 size-9" />
+        {avail ? <Badge tone={avail.tone} className={cn("absolute bg-ink/70 backdrop-blur-md", compact ? "top-2 left-2 text-[11px]" : "top-3 left-3")}>{avail.label}</Badge> : null}
+        <SaveButton eventId={e.id} saved={saved ?? false} size="sm" className={cn("absolute z-10", compact ? "top-1.5 right-1.5 size-8" : "top-2.5 right-2.5 size-9")} />
       </div>
-      <div className="flex flex-col gap-1 pt-3">
-        <p className="text-[13px] font-semibold text-accent">{formatEventDate(e.starts_at, e.timezone)}</p>
-        <h3 className="line-clamp-2 min-h-[2.5em] text-[17px] leading-tight font-semibold tracking-[-0.015em]">
+      <div className={cn("flex flex-col", compact ? "gap-0.5 pt-2 md:gap-1 md:pt-3" : "gap-1 pt-3")}>
+        <p className={cn("font-semibold text-accent", compact ? "text-[12px] md:text-[13px]" : "text-[13px]")}>{compact ? `${shortDay(e.starts_at, e.timezone)} · ${clock(e.starts_at, e.timezone)}` : formatEventDate(e.starts_at, e.timezone)}</p>
+        <h3 className={cn("line-clamp-2 min-h-[2.5em] leading-tight font-semibold tracking-[-0.015em]", compact ? "text-[14px] md:text-[17px]" : "text-[17px]")}>
           <Link href={`/event/${e.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-media focus-visible:underline">{e.title}</Link>
         </h3>
-        <p className="truncate text-sm text-muted">{venueLine(e)}</p>
-        <p className="text-[15px] font-semibold">{priceLabel(e) ?? "\u00a0"}</p>
+        <p className={cn("truncate text-muted", compact ? "text-[12px] md:text-sm" : "text-sm")}>{venueLine(e)}</p>
+        <p className={cn("font-semibold", compact ? "text-[13px] md:text-[15px]" : "text-[15px]")}>{priceLabel(e) ?? "\u00a0"}</p>
       </div>
     </article>
   );

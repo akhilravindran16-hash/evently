@@ -54,7 +54,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
       {/* Hero: matches the app home. Header, city, headline, search, Explore and the featured event. */}
       <section className="relative isolate overflow-hidden md:-mt-16">
         {/* Phones: the singer sits top-right behind the header, fading into the page; desktop: full bleed. */}
-        <div className="absolute top-0 right-0 -z-10 h-[400px] w-[82%] md:inset-0 md:h-auto md:w-auto">
+        <div className="absolute top-0 right-0 -z-10 h-[300px] w-[72%] md:inset-0 md:h-auto md:w-auto">
           <Image src={ux(HERO, 2000)} alt="A singer performing under purple stage lights" fill priority sizes="(max-width: 768px) 82vw, 100vw" className="object-cover object-[22%_10%] md:object-[70%_25%]" />
           <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-ink to-transparent md:hidden" />
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink to-transparent md:hidden" />
@@ -65,22 +65,22 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
           <Logo size="md" className="[&_img]:!h-[30px]" />
           <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-10 items-center justify-center"><Bell className="size-6" /></Link>
         </div>
-        <div className="page flex flex-col gap-4 pt-4 pb-6 md:gap-6 md:pt-32 md:pb-16">
+        <div className="page flex flex-col gap-3 pt-3 pb-5 md:gap-6 md:pt-32 md:pb-16">
           <CityPicker city={city} cities={cityNames} className="h-8 self-start bg-black/45 px-3 text-[13px]" />
-          <h1 className="mt-12 max-w-[10ch] text-[2.2rem] leading-[1.02] font-bold tracking-[-0.035em] md:mt-6 md:text-hero">Indian Events in Ireland</h1>
-          <p className="max-w-[30ch] text-[15px] leading-snug text-fg/90 md:max-w-md md:text-xl">Concerts, dramas and cultural shows from leading Indian artists.</p>
+          <h1 className="mt-4 max-w-[10ch] text-[1.9rem] leading-[1.02] font-bold tracking-[-0.035em] md:mt-6 md:text-hero">Indian Events in Ireland</h1>
+          <p className="max-w-[30ch] text-[14px] leading-snug text-fg/85 md:max-w-md md:text-xl">Concerts, dramas and cultural shows from leading Indian artists.</p>
           <form action="/events" role="search" className="flex w-full max-w-xl flex-col gap-3 md:mt-2">
-            <label className="flex h-12 items-center gap-3 rounded-control bg-fg px-4 text-ink">
+            <label className="flex h-11 items-center gap-3 rounded-control bg-fg px-4 text-ink">
               <Search className="size-5 text-ink" aria-hidden />
               <input name="q" aria-label="Search artists, shows, events" placeholder="Search artists, shows, events..." className="h-full w-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#555]" />
             </label>
-            <button className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-accent text-[16px] font-semibold text-accent-ink transition hover:brightness-105 active:scale-[.99]">
+            <button className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent text-[16px] font-semibold text-accent-ink transition hover:brightness-105 active:scale-[.99]">
               Explore events <ArrowRight className="size-5" />
             </button>
           </form>
           {lead ? (
             <Link href={`/event/${lead.slug}`} className="flex max-w-xl items-center gap-3 rounded-control bg-surface/90 p-2 pr-4 ring-1 ring-edge backdrop-blur transition hover:ring-white/25">
-              <span className="relative h-[70px] w-[120px] shrink-0 overflow-hidden rounded-[10px] bg-raised">{lead.cover_image_url ? <Image src={lead.cover_image_url} alt="" fill sizes="120px" className="object-cover" /> : null}</span>
+              <span className="relative size-[56px] shrink-0 overflow-hidden rounded-[10px] bg-raised md:h-[70px] md:w-[120px]">{lead.cover_image_url ? <Image src={lead.cover_image_url} alt="" fill sizes="120px" className="object-cover" /> : null}</span>
               <span className="min-w-0">
                 <span className="block text-[13px] font-medium text-accent">Featured</span>
                 <span className="line-clamp-2 block font-semibold leading-tight">{lead.title}</span>
@@ -91,13 +91,13 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
         </div>
       </section>
 
-      <div className="page flex flex-col gap-12 pt-8 md:gap-20 md:pt-10">
+      <div className="page flex flex-col gap-9 pt-6 md:gap-20 md:pt-10">
         {/* Coming up near you */}
         <section className="flex flex-col gap-5 md:gap-7" aria-label={`Coming up in ${city}`}>
           <SectionHeader eyebrow="Near you" title={`Coming up in ${city}`} action={<Link href={`/search?city=${encodeURIComponent(city)}`} className="flex items-center gap-1 text-sm font-medium text-fg/85 hover:text-accent">See all events <ChevronRight className="size-4" /></Link>} />
           {near.length ? (
             <div className="snap-row -mx-5 md:mx-0 md:grid md:grid-cols-4 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0">
-              {near.map((e) => <EventCard key={e.id} event={e} saved={saved.has(e.id)} className="w-[72vw] max-w-80 md:w-auto md:max-w-none" />)}
+              {near.map((e) => <EventCard key={e.id} event={e} saved={saved.has(e.id)} className="w-[42vw] max-w-52 md:w-auto md:max-w-none" compact />)}
             </div>
           ) : (
             <EmptyState title={`Nothing listed in ${city} yet`} body="Pick another city or browse everything below." action={<LinkButton href="#discover" variant="secondary">Browse all events</LinkButton>} />
@@ -109,8 +109,8 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
           <SectionHeader eyebrow="Discover" title="All live events" action={<span className="text-sm text-muted" aria-live="polite">{total} {total === 1 ? "event" : "events"}</span>} />
           <DiscoverFilters categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} cities={cityNames} city={city} />
           {all.length ? (
-            <div className="grid grid-cols-1 gap-x-6 gap-y-9 xs:grid-cols-2 lg:grid-cols-4">
-              {all.map((e) => <EventCard key={e.id} event={e} saved={saved.has(e.id)} sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 300px" />)}
+            <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-9 lg:grid-cols-4">
+              {all.map((e) => <EventCard key={e.id} event={e} saved={saved.has(e.id)} compact sizes="(max-width: 640px) 45vw, (max-width: 1024px) 45vw, 300px" />)}
             </div>
           ) : (
             <EmptyState title="No events match these filters" body="Try another date or city, or clear the filters." action={<LinkButton href="/#discover" variant="secondary">Clear filters</LinkButton>} />

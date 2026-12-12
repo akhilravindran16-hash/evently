@@ -107,7 +107,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
 
       {/* Immersive header: full-bleed photo with the essentials over it */}
       <header className="relative isolate md:-mt-16">
-        <div className="relative isolate aspect-[4/5] w-full overflow-hidden bg-raised sm:aspect-[16/10] md:aspect-auto md:h-[min(78svh,720px)]">
+        <div className="relative isolate aspect-[4/3] w-full overflow-hidden bg-raised sm:aspect-[16/10] md:aspect-auto md:h-[min(78svh,720px)]">
           {e.cover_image_url ? <Image src={e.cover_image_url} alt="" fill priority sizes="100vw" className="-z-10 object-cover" unoptimized={e.cover_image_url.endsWith(".svg")} /> : null}
           <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/50 via-ink/10 to-ink md:bg-gradient-to-t md:from-ink md:via-ink/40 md:to-ink/40" />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[calc(var(--safe-top)+12px)] md:hidden">
@@ -115,7 +115,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
             <div className="flex gap-2"><ShareButton title={e.title} url={url} /><SaveButton eventId={e.id} saved={saved.has(e.id)} /></div>
           </div>
         </div>
-        <div className="page relative -mt-32 flex flex-col gap-4 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:pb-14">
+        <div className="page relative -mt-16 flex flex-col gap-3 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:pb-14">
           <div className="hidden items-center justify-between md:flex">
             <BackButton className="bg-white/10" />
             <div className="flex gap-2"><ShareButton title={e.title} url={url} /><SaveButton eventId={e.id} saved={saved.has(e.id)} /></div>
@@ -126,7 +126,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
             {avail ? <Badge tone={avail.tone} className="h-8 px-3.5 text-sm">{avail.label}</Badge> : null}
             {isPreview ? <Badge tone="warning">Preview</Badge> : null}
           </div>
-          <h1 className="max-w-4xl text-[2.4rem] leading-[1.02] font-bold tracking-[-0.04em] md:text-[4.25rem]">{e.title}</h1>
+          <h1 className="max-w-4xl text-[1.9rem] leading-[1.05] font-bold tracking-[-0.04em] md:text-[4.25rem]">{e.title}</h1>
           {/* Phones: date, venue and age, as on the app's event screen */}
           <ul className="flex flex-col gap-2 text-[15px] md:hidden">
             <li className="flex items-center gap-3 text-fg/90"><CalendarDays className="size-5 shrink-0 text-fg/80" />{shortDay(e.starts_at, e.timezone)}, {clock(e.starts_at, e.timezone)}</li>
@@ -153,7 +153,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
                 <div className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">{e.description}</div>
               </details>
             ) : null}
-            <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-2 hidden gap-3 sm:grid-cols-2 md:grid">
               {facts.map((f, i) => <li key={i} className="flex items-center gap-3 rounded-control border border-edge bg-surface px-4 py-3.5 text-[15px]"><f.icon className="size-5 shrink-0 text-accent" />{f.label}</li>)}
             </ul>
           </section>
@@ -254,7 +254,7 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
         <section className="page mt-20 flex flex-col gap-5">
           <h2 className="text-title font-semibold md:text-[1.75rem]">You might also like</h2>
           <Carousel>
-            {related.map((r) => <EventCard key={r.id} event={r} saved={saved.has(r.id)} className="w-[64vw] max-w-72 md:w-72" />)}
+            {related.map((r) => <EventCard key={r.id} event={r} saved={saved.has(r.id)} className="w-[42vw] max-w-52 md:w-72 md:max-w-none" compact />)}
           </Carousel>
         </section>
       ) : null}
