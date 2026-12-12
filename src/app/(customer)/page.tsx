@@ -63,7 +63,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/">) {
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink to-transparent" />
         </div>
         <div className="page flex items-center justify-between gap-2 pt-[calc(var(--safe-top)+10px)]">
-          <Logo size="md" className="shrink-0 [&_img]:!h-[22px]" />
+          <div className="flex shrink-0 items-center"><Logo size="md" className="[&_img]:!h-[22px]" /></div>
           <div className="flex min-w-0 items-center gap-1">
             <GetAppButton />
             <CityPicker city={city} cities={cityNames} className="h-8 gap-1 bg-black/45 px-2.5 text-[12px] [&>svg]:size-3.5 [&>svg:last-child]:hidden min-[380px]:[&>svg:last-child]:block" />
