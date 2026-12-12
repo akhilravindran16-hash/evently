@@ -13,6 +13,6 @@ export function getStripe(): Stripe {
   if (env.isProduction && !env.stripe.liveMode && process.env.ALLOW_TEST_PAYMENTS_IN_PRODUCTION !== "true") {
     throw new UserError("Payments are in test mode.", "payments_test_mode", 503);
   }
-  client ??= new Stripe(env.stripe.secretKey, { appInfo: { name: "Evently" }, maxNetworkRetries: 2 });
+  client ??= new Stripe(env.stripe.secretKey, { appInfo: { name: "TIVIO.ie" }, maxNetworkRetries: 2 });
   return client;
 }

@@ -11,7 +11,7 @@ import { EmptyState, Notice } from "@/components/ui/states";
 export const metadata: Metadata = { title: "Sales & Payouts" };
 
 const errors: Record<string, string> = {
-  stripe_not_configured: "Payments aren't connected on this Evently deployment yet. The platform team needs to add the Stripe keys before you can set up payouts.",
+  stripe_not_configured: "Payments aren't connected on this TIVIO.ie deployment yet. The platform team needs to add the Stripe keys before you can set up payouts.",
   stripe: "Stripe couldn't start onboarding just now. Please try again in a minute.",
   role: "Only owners and admins can manage payouts.",
   status: "Your organiser account must be active to set up payouts.",
@@ -62,11 +62,11 @@ export default async function FinancePage({ searchParams }: PageProps<"/organise
         ) : null}
       </section>
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {([["Ticket sales", t.gross], ["Refunded from your sales", t.reversed ? -t.reversed : 0], ["Evently fees you paid", t.our_fees ? -t.our_fees : 0], ["Your net", t.net - t.reversed]] as const).map(([l, v]) => (
+        {([["Ticket sales", t.gross], ["Refunded from your sales", t.reversed ? -t.reversed : 0], ["TIVIO.ie fees you paid", t.our_fees ? -t.our_fees : 0], ["Your net", t.net - t.reversed]] as const).map(([l, v]) => (
           <div key={l} className="rounded-2xl border border-white/8 bg-surface p-4"><p className="text-sm text-muted">{l}</p><p className="mt-2 text-xl font-semibold tabular-nums">{amount(v, t.currency)}</p></div>
         ))}
       </section>
-      <p className="-mt-4 text-sm text-muted">Booking fees paid by buyers ({amount(t.buyer_fees, t.currency)}) go to Evently and aren&apos;t part of your sales. Card processing is covered by Evently. Refunds you issue come out of your Stripe balance.</p>
+      <p className="-mt-4 text-sm text-muted">Booking fees paid by buyers ({amount(t.buyer_fees, t.currency)}) go to TIVIO.ie and aren&apos;t part of your sales. Card processing is covered by TIVIO.ie. Refunds you issue come out of your Stripe balance.</p>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">Payouts</h2>
         {payouts.length === 0 ? <EmptyState title="No payouts yet" body={ready ? "Your first payout appears here once Stripe sends it." : "Set up payouts to start receiving money from ticket sales."} /> : (

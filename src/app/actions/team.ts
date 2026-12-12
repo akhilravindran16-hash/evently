@@ -19,11 +19,11 @@ export async function addMember(_: TeamResult, form: FormData): Promise<TeamResu
   const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from organiser_members where organiser_id = ${organiserId} and role <> 'scanner'`;
   if (p.data.role !== "scanner" && n >= plan.max_team_members) return { ok: false, message: `Your ${plan.name} plan includes ${plan.max_team_members} team seat${plan.max_team_members === 1 ? "" : "s"}. Door scanners are always free. Upgrade for more seats.` };
   const [u] = await sql<{ id: string }[]>`select id from profiles where email = ${p.data.email} and deleted_at is null`;
-  if (!u) return { ok: false, message: "No Evently account uses that email yet. Ask them to sign up first, then add them here." };
+  if (!u) return { ok: false, message: "No TIVIO.ie account uses that email yet. Ask them to sign up first, then add them here." };
   const added = await sql`insert into organiser_members (organiser_id, user_id, role) values (${organiserId}, ${u.id}, ${p.data.role}) on conflict do nothing returning user_id`;
   if (!added.length) return { ok: false, message: "They're already on your team." };
   await audit(sql, { actorId: viewer.userId, action: "team.member_added", entityType: "organiser", entityId: organiserId, after: { user: u.id, role: p.data.role } });
-  await sendSimple(p.data.email, `You've joined ${organiser.name} on Evently`, "You're on the team", [`${viewer.fullName ?? "A teammate"} added you to ${organiser.name} as ${p.data.role}.`], { href: `${env.appUrl}/organiser`, label: "Open organiser portal" }, "team_added");
+  await sendSimple(p.data.email, `You've joined ${organiser.name} on TIVIO.ie`, "You're on the team", [`${viewer.fullName ?? "A teammate"} added you to ${organiser.name} as ${p.data.role}.`], { href: `${env.appUrl}/organiser`, label: "Open organiser portal" }, "team_added");
   revalidatePath("/organiser/team");
   return { ok: true, message: `${p.data.email} added as ${p.data.role}.` };
 }

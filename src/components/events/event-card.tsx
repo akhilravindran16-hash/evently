@@ -24,7 +24,7 @@ export function placeLabel(e: Pick<EventCardData, "location_type" | "location_na
   return [e.location_name, e.city].filter(Boolean).join(", ");
 }
 
-/** Card for carousels and grids: image on top, details below (as in the Evently collage). */
+/** Card for carousels and grids: image on top, details below (as in the TIVIO.ie collage). */
 export function EventCard({ event: e, saved, className, priority }: { event: EventCardData; saved?: boolean; className?: string; priority?: boolean }) {
   const avail = availability(e);
   return (

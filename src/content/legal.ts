@@ -5,18 +5,18 @@
  */
 export interface LegalDoc { title: string; summary: string; updated: string; sections: { heading: string; body: string[] }[] }
 
-const company = "Evently (operator details to be completed: registered name, company number, registered address)";
+const company = "TIVIO.ie (operator details to be completed: registered name, company number, registered address)";
 
 export const legalDocs: Record<string, LegalDoc> = {
   terms: {
     title: "Terms of use",
-    summary: "The rules for using Evently to discover events and buy tickets.",
+    summary: "The rules for using TIVIO.ie to discover events and buy tickets.",
     updated: "2026-12-12",
     sections: [
-      { heading: "Who we are", body: [`Evently is operated by ${company}. Evently is a marketplace: events are organised by independent organisers, who are responsible for their events. We sell tickets on their behalf.`] },
+      { heading: "Who we are", body: [`TIVIO.ie is operated by ${company}. TIVIO.ie is a marketplace: events are organised by independent organisers, who are responsible for their events. We sell tickets on their behalf.`] },
       { heading: "Your account", body: ["You need an account to buy tickets. Keep your sign-in email secure. You must be at least 16, and some events set a higher age limit that may be checked at the door."] },
       { heading: "Buying tickets", body: ["The price you see at checkout, including any booking fee, is the price you pay. Your booking is confirmed only when our payment provider confirms the payment, and your tickets then appear in My tickets.", "Tickets are held for a short time while you check out. If payment is not completed in time, the hold is released."] },
-      { heading: "Using tickets", body: ["Each ticket has a unique QR code that can be scanned once. Don't share screenshots of your QR code. If you transfer a ticket, the old code stops working and the recipient gets a new one.", "Resale above face value is not permitted through Evently, and organisers may refuse entry to tickets bought from unofficial sources."] },
+      { heading: "Using tickets", body: ["Each ticket has a unique QR code that can be scanned once. Don't share screenshots of your QR code. If you transfer a ticket, the old code stops working and the recipient gets a new one.", "Resale above face value is not permitted through TIVIO.ie, and organisers may refuse entry to tickets bought from unofficial sources."] },
       { heading: "Changes and cancellations", body: ["If an event is cancelled, you are refunded automatically, including booking fees. If an event is moved or materially changed, we'll tell you and you can request a refund under the organiser's policy or as required by law.", "Other refunds follow the refund policy shown on the event page. See our refund policy for details."] },
       { heading: "Acceptable use", body: ["Don't misuse the service: no automated buying, fraud, chargebacks made in bad faith, or attempts to interfere with the platform."] },
       { heading: "Liability", body: ["The organiser is responsible for the event itself. Nothing in these terms limits your statutory rights as a consumer."] },
@@ -51,13 +51,13 @@ export const legalDocs: Record<string, LegalDoc> = {
   },
   "organiser-terms": {
     title: "Organiser terms",
-    summary: "The agreement between Evently and organisers who sell tickets.",
+    summary: "The agreement between TIVIO.ie and organisers who sell tickets.",
     updated: "2026-12-12",
     sections: [
-      { heading: "Selling with Evently", body: ["You appoint Evently to sell tickets for your events as your agent. Payments are processed by Stripe and paid out to your connected Stripe account. Evently does not hold your ticket revenue in its own bank account."] },
+      { heading: "Selling with TIVIO.ie", body: ["You appoint TIVIO.ie to sell tickets for your events as your agent. Payments are processed by Stripe and paid out to your connected Stripe account. TIVIO.ie does not hold your ticket revenue in its own bank account."] },
       { heading: "Your responsibilities", body: ["List events accurately, hold the rights and licences you need, run the event as described, honour the refund policy you choose, and handle any taxes due on your sales."] },
       { heading: "Fees", body: ["Platform fees are shown on the pricing page and in your dashboard. The fee that applies is fixed at the time each booking is made. Plan subscriptions are billed monthly and can be cancelled any time."] },
-      { heading: "Refunds and disputes", body: ["If you cancel an event, all buyers are refunded. Refunds and chargebacks are deducted from your balance. Evently may recover amounts you owe from future payouts."] },
+      { heading: "Refunds and disputes", body: ["If you cancel an event, all buyers are refunded. Refunds and chargebacks are deducted from your balance. TIVIO.ie may recover amounts you owe from future payouts."] },
       { heading: "Verification", body: ["We and Stripe must verify your identity and business before you can sell paid tickets. We may suspend selling while a review is open."] },
       { heading: "Data", body: ["Attendee data you receive may be used only to run and communicate about your event, and for marketing only where the attendee opted in. You are a controller for that data."] },
     ],

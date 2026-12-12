@@ -39,7 +39,7 @@ export async function BookingTicketCard({ tickets, actions = true }: { tickets: 
               <div className={cn("relative w-48 rounded-2xl bg-white p-3", !svg && "opacity-40")}>
                 {svg ? <div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} role="img" aria-label={`QR code for ticket ${i + 1}`} /> : <div className="flex aspect-square items-center justify-center text-sm font-semibold text-ink capitalize">{t.status.replace("_", " ")}</div>}
               </div>
-              <p className="font-medium tracking-wide">{t.booking_reference}</p>
+              <p className="font-medium tracking-wide">#{t.booking_reference}</p>
               <p className="text-xs text-muted">
                 {tickets.length > 1 ? `${i + 1} of ${tickets.length}` : ""}{t.seat ? ` · ${t.seat}` : ""}
                 {t.status !== "valid" ? <Badge tone={t.status === "checked_in" ? "accent" : "danger"} className="ml-2 capitalize">{t.status.replace("_", " ")}</Badge> : null}

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth/session";
 import { env } from "@/lib/env";
-import { getEventBySlug } from "@/lib/queries/events";
+import { getEventBySlug, getSeatsByIds } from "@/lib/queries/events";
 import { quoteBooking } from "@/lib/booking/quote";
 import { UserError } from "@/lib/errors";
 import { formatEventDate } from "@/lib/format";
@@ -22,13 +22,23 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   const code = typeof sp.code === "string" ? sp.code : null;
   const event = slug ? await getEventBySlug(slug) : null;
   if (!event) notFound();
-  const items = rawItems.split(",").map((p) => p.split(":")).filter(([id, q]) => /^[0-9a-f-]{36}$/.test(id) && Number(q) > 0).map(([id, q]) => ({ ticketTypeId: id, quantity: Math.min(100, Number(q)) }));
+  let items: { ticketTypeId: string; quantity: number; seatIds?: string[] }[] = rawItems.split(",").map((p) => p.split(":")).filter(([id, q]) => /^[0-9a-f-]{36}$/.test(id) && Number(q) > 0).map(([id, q]) => ({ ticketTypeId: id, quantity: Math.min(100, Number(q)) }));
+  // Reserved seating: the seats picked decide the tickets (one per seat, priced by the seat's tier).
+  let seatLabels: { section: string; row: string; number: number }[] = [];
+  if (event.seating_mode === "reserved") {
+    const ids = [...new Set((typeof sp.seats === "string" ? sp.seats : "").split(",").filter((id) => /^[0-9a-f-]{36}$/.test(id)))].slice(0, 20);
+    const seats = await getSeatsByIds(event.id, ids);
+    const byTier = new Map<string, string[]>();
+    for (const s of seats) if (s.tier) byTier.set(s.tier, [...(byTier.get(s.tier) ?? []), s.id]);
+    items = [...byTier].map(([ticketTypeId, seatIds]) => ({ ticketTypeId, quantity: seatIds.length, seatIds }));
+    seatLabels = seats;
+  }
   if (items.length === 0) redirect(`/event/${event.slug}/tickets`);
 
   const viewer = await getViewer();
   let quote;
   try {
-    quote = await quoteBooking({ eventId: event.id, items, promoCode: promo });
+    quote = await quoteBooking({ eventId: event.id, items: items.map(({ ticketTypeId, quantity }) => ({ ticketTypeId, quantity })), promoCode: promo });
   } catch (e) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
@@ -71,6 +81,12 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
             {f.lines.map((l) => (
               <div key={l.ticketTypeId} className="flex justify-between gap-3"><dt className="text-muted">{l.quantity} × {l.name}</dt><dd className="tabular-nums">{fmt(l.lineSubtotalCents, f.currency)}</dd></div>
             ))}
+            {seatLabels.length ? (
+              <div className="flex flex-col gap-1 rounded-2xl bg-raised p-3 text-sm">
+                <dt className="font-medium">Your seats</dt>
+                <dd className="text-muted">{seatLabels.map((s) => `${s.section} · Row ${s.row}, Seat ${s.number}`).join("; ")}</dd>
+              </div>
+            ) : null}
             {f.discountCents > 0 ? <div className="flex justify-between text-accent"><dt>Promo {promo?.toUpperCase()}</dt><dd className="tabular-nums">−{fmt(f.discountCents, f.currency)}</dd></div> : null}
             {f.customerFeeCents > 0 ? (
               <div className="flex justify-between gap-3"><dt className="text-muted">Booking fee{f.commissionTaxCents ? ` (incl. ${fmt(f.commissionTaxCents, f.currency)} VAT)` : ""}</dt><dd className="tabular-nums">{fmt(f.customerFeeCents, f.currency)}</dd></div>

@@ -74,7 +74,7 @@ export interface TicketView {
 
 export const ticketViewSelect = sql`
   select t.id, t.code, t.qr_secret, t.status, t.holder_name, t.holder_email, tt.name as type_name, tt.admits, t.checked_in_at,
-         case when s.id is not null then s.row_label || ' · Seat ' || s.seat_number when tb.id is not null then 'Table ' || tb.label end as seat,
+         case when s.id is not null then 'Row ' || s.row_label || ', Seat ' || s.seat_number when tb.id is not null then 'Table ' || tb.label end as seat,
          b.reference as booking_reference, b.id as booking_id, e.id as event_id, e.title, e.slug, e.cover_image_url, e.starts_at, e.ends_at, e.timezone,
          e.location_type, e.location_name, e.address_line, e.city, e.online_url, e.private_location_note, e.meeting_point_note, e.transfers_enabled, t.owner_user_id
   from tickets t join ticket_types tt on tt.id = t.ticket_type_id join bookings b on b.id = t.booking_id join events e on e.id = t.event_id

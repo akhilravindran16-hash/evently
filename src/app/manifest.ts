@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Evently",
-    short_name: "Evently",
+    name: "TIVIO.ie",
+    short_name: "TIVIO.ie",
     description: "Discover and book live music, parties, food and culture across Ireland and the UK.",
     start_url: "/?source=pwa",
     scope: "/",

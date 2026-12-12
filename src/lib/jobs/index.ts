@@ -46,7 +46,7 @@ export async function sendReminders() {
       and coalesce((select p.notify_email from profiles p where p.id = b.user_id), true)
     limit 500`;
   for (const r of rows) {
-    await sendSimple(r.email, `Tomorrow: ${r.title}`, "See you tomorrow", [`${r.title} starts ${formatEventDate(r.starts_at, r.timezone)}${r.place ? ` at ${r.place}` : ""}.`, "Your tickets are in the Evently app. Turn your screen brightness up at the door."],
+    await sendSimple(r.email, `Tomorrow: ${r.title}`, "See you tomorrow", [`${r.title} starts ${formatEventDate(r.starts_at, r.timezone)}${r.place ? ` at ${r.place}` : ""}.`, "Your tickets are in the TIVIO.ie app. Turn your screen brightness up at the door."],
       { href: `${env.appUrl}/my-tickets`, label: "View tickets" }, "reminder", r.booking_id);
   }
   return { reminders: rows.length };

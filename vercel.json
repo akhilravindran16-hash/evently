@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/migrate.mjs && next build",
+  "buildCommand": "node scripts/migrate.mjs && npx tsx scripts/seed-demo.ts --content-only && next build",
   "regions": [
     "dub1"
   ],

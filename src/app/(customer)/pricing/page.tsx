@@ -64,7 +64,7 @@ export default async function PricingPage() {
                 <ul className="flex flex-col gap-1.5 text-sm text-muted">
                   {rule.minCents ? <li>Minimum {amount(rule.minCents, currency)} per ticket</li> : null}
                   {rule.maxCents ? <li>Capped at {amount(rule.maxCents, currency)} per ticket</li> : null}
-                  <li>{rule.bearer === "customer" ? "Added to the buyer's total by default" : rule.bearer === "organiser" ? "Taken from the organiser's payout" : "Covered by Evently"}</li>
+                  <li>{rule.bearer === "customer" ? "Added to the buyer's total by default" : rule.bearer === "organiser" ? "Taken from the organiser's payout" : "Covered by TIVIO.ie"}</li>
                   {rule.taxRateBps ? <li>VAT of {pct(rule.taxRateBps)} applies to the fee</li> : null}
                   <li>{rule.applyToFreeTickets ? "Also applies to free tickets" : "Free tickets are always free"}</li>
                 </ul>
@@ -81,7 +81,7 @@ export default async function PricingPage() {
             ))}
           </div>
         )}
-        <p className="text-sm text-faint">Fees can differ for individual events or promotions and are always shown at checkout before you pay. Card processing costs are covered by Evently. Payouts are made by our payment provider directly to the organiser&apos;s bank account.</p>
+        <p className="text-sm text-faint">Fees can differ for individual events or promotions and are always shown at checkout before you pay. Card processing costs are covered by TIVIO.ie. Payouts are made by our payment provider directly to the organiser&apos;s bank account.</p>
       </section>
 
       <section className="flex flex-col gap-4">

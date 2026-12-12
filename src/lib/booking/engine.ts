@@ -63,7 +63,7 @@ interface TicketTypeRow {
 
 function newReference() {
   const digits = () => String(randomInt(0, 10000)).padStart(4, "0");
-  return `EVT-${digits()}-${digits()}`;
+  return `TIV-${digits()}-${digits()}`;
 }
 
 /**
@@ -144,6 +144,15 @@ export async function reserveBooking(input: ReserveInput): Promise<ReserveResult
       }
 
       const [{ id: bookingId }] = await tx<{ id: string }[]>`select gen_random_uuid() as id`;
+
+      // Reserved seating: every ticket needs its own seat, picked on the seat map.
+      if (ev.seating_mode === "reserved") {
+        for (const item of items) {
+          if ((item.seatIds?.length ?? 0) !== item.quantity) throw new UserError("Pick your seats on the seat map first.", "seats_required");
+        }
+        const all = items.flatMap((i) => i.seatIds ?? []);
+        if (new Set(all).size !== all.length) throw new UserError("Each seat can only be picked once.");
+      }
 
       // Optional reserved seating and tables.
       for (const item of items) {

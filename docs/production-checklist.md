@@ -7,7 +7,7 @@ Status key: [x] built and verified in this repository; [ ] needs action from you
 - [ ] Legal review of Terms, Privacy, Refund and Organiser terms. The pages at `/legal/*` are drafts and say so.
 - [ ] Fill in the operator's registered name, company number and address in `src/content/legal.ts`.
 - [ ] Tax advice on VAT for the platform fee (Ireland 23%, UK 20% are seeded), agent vs principal treatment of ticket sales, and OSS/UK VAT registration.
-- [ ] Stripe Connect platform agreement accepted; confirm the destination-charge model and Evently as merchant of record for fees fits your licensing.
+- [ ] Stripe Connect platform agreement accepted; confirm the destination-charge model and TIVIO.ie as merchant of record for fees fits your licensing.
 - [ ] Register with the Data Protection Commission as needed; appoint a DPO contact if required; keep a record of processing.
 - [ ] Data processing agreements with Supabase, Vercel, Stripe and Resend.
 - [ ] Cookie banner is not needed for strictly necessary cookies only. Add one before adding any analytics or marketing cookies.

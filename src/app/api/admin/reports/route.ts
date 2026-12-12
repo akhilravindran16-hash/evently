@@ -41,6 +41,6 @@ export async function GET(req: NextRequest) {
   }
   await audit(sql, { actorId: v.userId, actorRole: v.adminRoles[0], action: "report.exported", entityType: "report", entityId: null, after: { type, rows: rows.length } });
   return new NextResponse([head.map(cell).join(","), ...rows.map((r) => r.map(cell).join(","))].join("\r\n"), {
-    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="evently-${type}-${new Date().toISOString().slice(0, 10)}.csv"`, "cache-control": "private, no-store" },
+    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="tivio-${type}-${new Date().toISOString().slice(0, 10)}.csv"`, "cache-control": "private, no-store" },
   });
 }

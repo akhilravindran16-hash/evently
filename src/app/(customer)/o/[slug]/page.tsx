@@ -23,7 +23,7 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/o/[slug]">): Promise<Metadata> {
   const o = await load((await params).slug);
   if (!o) return { title: "Organiser not found" };
-  return { title: o.name, description: o.bio.slice(0, 160) || `Upcoming events from ${o.name} on Evently.` };
+  return { title: o.name, description: o.bio.slice(0, 160) || `Upcoming events from ${o.name} on TIVIO.ie.` };
 }
 
 export default async function OrganiserPublicPage({ params }: PageProps<"/o/[slug]">) {

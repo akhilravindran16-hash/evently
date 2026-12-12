@@ -16,7 +16,7 @@ export function ProfileForm({ p }: { p: { full_name: string | null; email: strin
       <h3 className="pt-2 font-semibold">Communication</h3>
       <Checkbox name="notifyEmail" defaultChecked={p.notify_email} label="Booking and event updates by email" description="Reminders, changes and cancellations for events you're going to." />
       <Checkbox name="marketing" defaultChecked={p.marketing_consent} label="Recommendations and offers" description="Occasional picks based on what you like. Unsubscribe any time." />
-      <Checkbox name="analytics" defaultChecked={p.analytics_consent} label="Help improve Evently" description="Allow anonymous usage analytics." />
+      <Checkbox name="analytics" defaultChecked={p.analytics_consent} label="Help improve TIVIO.ie" description="Allow anonymous usage analytics." />
       {state ? <Notice tone={state.ok ? "success" : "danger"}>{state.message}</Notice> : null}
       <Button size="lg" loading={pending}>Save changes</Button>
     </form>

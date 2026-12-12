@@ -19,7 +19,7 @@ export default async function AdminCustomers({ searchParams }: PageProps<"/admin
     order by p.created_at desc limit 200`;
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <div><h1 className="text-[28px] font-semibold tracking-tight">Customers</h1><p className="mt-1 text-sm text-muted">Account holders. Guest buyers appear under Transactions. Card details are never stored by Evently.</p></div>
+      <div><h1 className="text-[28px] font-semibold tracking-tight">Customers</h1><p className="mt-1 text-sm text-muted">Account holders. Guest buyers appear under Transactions. Card details are never stored by TIVIO.ie.</p></div>
       <SearchBar q={q} placeholder="Name or email" />
       <DataTable head={["Customer", "Joined", "Bookings", "Spent (EUR, net of refunds)", "Marketing", "Risk"]} rows={rows.map((c) => [
         <span key="n"><span className="block font-medium">{c.full_name ?? "—"}</span><span className="text-muted">{c.email}</span></span>,

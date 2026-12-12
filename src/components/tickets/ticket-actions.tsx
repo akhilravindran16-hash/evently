@@ -27,7 +27,7 @@ export function TicketActions({ ticketId, bookingId, canTransfer, transferBlocke
 
       <Sheet open={open === "wallet"} onClose={() => setOpen(null)} title="Add to Wallet">
         <div className="flex flex-col gap-4 pb-4 text-sm text-muted">
-          <p>Apple Wallet and Google Wallet passes aren&apos;t switched on for Evently yet. They need signing certificates from Apple and an issuer account from Google.</p>
+          <p>Apple Wallet and Google Wallet passes aren&apos;t switched on for TIVIO.ie yet. They need signing certificates from Apple and an issuer account from Google.</p>
           <p>Your ticket works offline from this page, or save the QR code to your photos and show it at the door.</p>
           <a className={outline + " text-fg"} href={`/api/tickets/${ticketId}/qr`} download><Download className="size-4" />Save QR code</a>
         </div>

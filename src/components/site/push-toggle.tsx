@@ -42,8 +42,8 @@ export function PushToggle({ publicKey }: { publicKey: string }) {
     setState("off");
   }
 
-  if (!publicKey || state === "unsupported") return <p className="text-sm text-faint">Push notifications aren&apos;t available on this device. On iPhone, add Evently to your Home Screen first.</p>;
-  if (state === "denied") return <p className="text-sm text-faint">Notifications are blocked for Evently in your browser settings.</p>;
+  if (!publicKey || state === "unsupported") return <p className="text-sm text-faint">Push notifications aren&apos;t available on this device. On iPhone, add TIVIO.ie to your Home Screen first.</p>;
+  if (state === "denied") return <p className="text-sm text-faint">Notifications are blocked for TIVIO.ie in your browser settings.</p>;
   return (
     <div className="flex flex-col gap-2">
       {state === "on"

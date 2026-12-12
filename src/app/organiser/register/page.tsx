@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Logo } from "@/components/site/logo";
 import { Check } from "lucide-react";
 import { sql } from "@/lib/db";
 import { requireViewer } from "@/lib/auth/session";
@@ -13,7 +14,7 @@ export default async function RegisterOrganiserPage() {
   return (
     <div className="mx-auto grid min-h-dvh max-w-6xl gap-10 px-5 py-10 md:grid-cols-[1fr_1.2fr] md:py-16">
       <section className="flex flex-col gap-6">
-        <Link href="/" className="text-[26px] font-bold tracking-[-0.04em]">Evently</Link>
+        <Logo />
         <h1 className="text-[2.4rem] leading-[1.05] font-bold tracking-[-0.04em]">Host events people love.</h1>
         <p className="text-lg text-muted">Sell tickets in minutes, get paid straight to your bank, and check guests in from your phone.</p>
         <ul className="flex flex-col gap-3">

@@ -138,7 +138,15 @@ export default async function EventPage({ params }: PageProps<"/event/[slug]">) 
               <section className="flex flex-col gap-3">
                 <h2 className="text-title font-semibold">Lineup</h2>
                 <Carousel>
-                  {e.lineup.map((a, i) => (
+                  {e.lineup.some((a) => a.image_url) ? e.lineup.map((a, i) => (
+                    <div key={`${a.name}-${i}`} className="relative aspect-[4/3] w-36 shrink-0 overflow-hidden rounded-xl bg-raised md:w-44">
+                      {a.image_url ? <Image src={a.image_url} alt={a.name} fill sizes="176px" className="object-cover" /> : null}
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2.5 pt-6 pb-2">
+                        <span className="block truncate text-sm font-semibold">{a.name}</span>
+                        <span className="block truncate text-xs text-fg/70">{[a.role, a.time].filter(Boolean).join(" · ")}</span>
+                      </div>
+                    </div>
+                  )) : e.lineup.map((a, i) => (
                     <div key={`${a.name}-${i}`} className="flex w-56 items-center gap-3 rounded-2xl bg-surface p-3">
                       <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-raised text-lg font-bold text-accent">
                         {a.image_url ? <Image src={a.image_url} alt="" width={48} height={48} className="size-full object-cover" /> : a.name.slice(0, 1)}

@@ -12,6 +12,9 @@ import { SectionHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { LinkButton } from "@/components/ui/button";
 
+/** Brand photo behind "What's on in …" (Unsplash License). */
+const HERO_PHOTO = "https://images.unsplash.com/photo-1553880607-dbed5f97aba4?auto=format&fit=crop&w=1400&q=75";
+
 export default async function DiscoverPage() {
   const viewer = await getViewer();
   const city = decodeURIComponent((await cookies()).get("ev_city")?.value ?? "Dublin");
@@ -62,11 +65,11 @@ export default async function DiscoverPage() {
       {/* Mobile header + hero (collage: wordmark, bell, city pill, photo with "What's on in Dublin") */}
       <section className="md:hidden">
         <div className="flex items-center justify-between px-5 pt-[calc(var(--safe-top)+16px)]">
-          <Logo />
+          <Logo tagline />
           <Link href={viewer ? "/notifications" : "/login"} aria-label="Notifications" className="flex size-10 items-center justify-center rounded-full"><Bell className="size-6" /></Link>
         </div>
         <div className="relative mt-3 h-[300px]">
-          {hero?.cover_image_url ? <Image src={hero.cover_image_url} alt="" fill priority sizes="100vw" className="object-cover object-right" unoptimized={hero.cover_image_url.endsWith(".svg")} /> : null}
+          <Image src={HERO_PHOTO} alt="" fill priority sizes="100vw" className="object-cover object-[70%_30%]" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/30 to-transparent" />
           <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-ink to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink to-transparent" />
@@ -80,7 +83,7 @@ export default async function DiscoverPage() {
       {/* Desktop hero: full-bleed photo under the header */}
       <section className="relative -mt-16 hidden md:block">
         <div className="relative h-[620px]">
-          {hero?.cover_image_url ? <Image src={hero.cover_image_url} alt="" fill priority sizes="100vw" className="object-cover object-right" unoptimized={hero.cover_image_url.endsWith(".svg")} /> : null}
+          <Image src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=2000&q=75" alt="" fill priority sizes="100vw" className="object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
           <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-center gap-6 px-6 pt-16 lg:px-10">

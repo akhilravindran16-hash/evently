@@ -1,8 +1,8 @@
-# Evently
+# TIVIO.ie
 
 A mobile-first event discovery and ticketing marketplace for Ireland and the UK.
 Customers find and book events and keep QR tickets on their phone; organisers
-run events, sell tickets and get paid out through Stripe Connect; Evently's
+run events, sell tickets and get paid out through Stripe Connect; TIVIO.ie's
 admins control commission, plans, moderation and reconciliation.
 
 Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4,
@@ -23,7 +23,7 @@ Key design points:
 - **Money is integer cents.** One pure fee engine (`src/lib/fees/engine.ts`) is used by checkout, the admin calculator and refunds. Each booking stores a frozen `fee_snapshot`, so later fee changes never alter past bookings.
 - **Fees are versioned.** Rules resolve event > organiser > promotion > country > global. Editing a rule appends a new immutable version with a reason, and every change is audited.
 - **Tickets are issued only after the server verifies payment with Stripe** (webhook or server-side retrieve), never from the browser's word. Inventory is reserved in a transaction with row locks and released by a scheduled job.
-- **Funds flow through Stripe Connect destination charges** straight to the organiser's connected account; Evently keeps an application fee. Evently never holds ticket money in its own bank account and has no stored-value wallet.
+- **Funds flow through Stripe Connect destination charges** straight to the organiser's connected account; TIVIO.ie keeps an application fee. TIVIO.ie never holds ticket money in its own bank account and has no stored-value wallet.
 - **Integrations that aren't configured say so.** Missing Stripe, email or push keys show "not configured" in the app and in Admin > Settings. There are no mock successes.
 
 ## Run it locally
@@ -40,7 +40,7 @@ npm run dev
 
 Without Supabase keys and with `ALLOW_DEV_AUTH=true`, `/login` signs in with
 just an email (development only). Demo users: `admin@`, `alex@`, `maya@`,
-`cian@`, `priya@`, `sam@evently.test`.
+`cian@`, `priya@`, `sam@tivio.test`.
 
 Without Stripe keys you can browse, book free tickets and use every portal,
 but paid checkout and organiser payouts report that payments are not configured.

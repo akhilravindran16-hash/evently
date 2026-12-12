@@ -42,7 +42,7 @@ export async function setOrganiserStatus(_: AdminResult, form: FormData): Promis
   if (status === "suspended") await sql`update events set status = 'draft' where organiser_id = ${id} and status = 'scheduled'`;
   await audit(sql, { actorId: v.userId, actorRole: v.adminRoles[0], action: `organiser.${status}`, entityType: "organiser", entityId: id, before: { status: o.status }, after: { status, reason } });
   await notify(sql, { audience: "organiser", organiserId: id, type: "account_status", title: status === "approved" ? "You're approved!" : `Account ${status}`, body: reason || "You can now publish events.", link: "/organiser" });
-  await sendSimple(o.contact_email, status === "approved" ? "Your Evently organiser account is approved" : `Your Evently organiser account was ${status}`, status === "approved" ? "You're approved" : `Account ${status}`,
+  await sendSimple(o.contact_email, status === "approved" ? "Your TIVIO.ie organiser account is approved" : `Your TIVIO.ie organiser account was ${status}`, status === "approved" ? "You're approved" : `Account ${status}`,
     [status === "approved" ? `${o.name} can now publish events and sell tickets.` : `Reason: ${reason}`], { href: `${env.appUrl}/organiser`, label: "Open organiser portal" }, "organiser_status");
   revalidatePath("/admin/organisers");
   return { ok: true, message: `${o.name} is now ${status}.` };
@@ -63,7 +63,7 @@ export async function moderateEvent(_: AdminResult, form: FormData): Promise<Adm
   await audit(sql, { actorId: v.userId, actorRole: v.adminRoles[0], action: `event.${action}`, entityType: "event", entityId: id, before: { status: e.status }, after: { reason } });
   if (action === "remove") await notify(sql, { audience: "organiser", organiserId: e.organiser_id, type: "event_removed", title: `${e.title} was removed`, body: reason, link: `/organiser/events/${id}` });
   revalidatePath("/admin/events"); revalidatePath("/");
-  return { ok: true, message: action === "remove" ? "Event removed from Evently. Existing tickets stay valid unless you refund them." : "Done." };
+  return { ok: true, message: action === "remove" ? "Event removed from TIVIO.ie. Existing tickets stay valid unless you refund them." : "Done." };
 }
 
 export async function resolveFraudAlert(form: FormData) {
@@ -102,7 +102,7 @@ export async function grantAdmin(_: AdminResult, form: FormData): Promise<AdminR
   const p = z.object({ email: z.string().trim().toLowerCase().email(), role: z.enum(["super_admin", "finance_admin", "support_admin"]) }).safeParse(Object.fromEntries(form));
   if (!p.success) return { ok: false, message: "Enter an email and role." };
   const [u] = await sql<{ id: string }[]>`select id from profiles where email = ${p.data.email} and deleted_at is null`;
-  if (!u) return { ok: false, message: "They need an Evently account first." };
+  if (!u) return { ok: false, message: "They need an TIVIO.ie account first." };
   await sql`insert into admin_roles (user_id, role, granted_by) values (${u.id}, ${p.data.role}, ${v.userId}) on conflict do nothing`;
   await audit(sql, { actorId: v.userId, actorRole: "super_admin", action: "admin.granted", entityType: "user", entityId: u.id, after: { role: p.data.role } });
   revalidatePath("/admin/settings");

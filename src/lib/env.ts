@@ -34,7 +34,7 @@ export const env = {
   },
   email: {
     get resendApiKey() { return process.env.RESEND_API_KEY ?? ""; },
-    get from() { return process.env.EMAIL_FROM ?? "Evently <tickets@example.com>"; },
+    get from() { return process.env.EMAIL_FROM ?? "TIVIO.ie <tickets@example.com>"; },
     get configured() { return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM); },
   },
   push: {

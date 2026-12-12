@@ -74,7 +74,7 @@ interface Row {
 function base() {
   return sql`
     select t.id, t.event_id, t.code, t.qr_secret, t.holder_name, tt.name as type_name, tt.admits,
-           case when s.id is not null then s.row_label || s.seat_number::text when tb.id is not null then 'Table ' || tb.label end as seat
+           case when s.id is not null then 'Row ' || s.row_label || ', Seat ' || s.seat_number when tb.id is not null then 'Table ' || tb.label end as seat
     from tickets t join ticket_types tt on tt.id = t.ticket_type_id
     left join seats s on s.id = t.seat_id left join tables tb on tb.id = t.table_id`;
 }

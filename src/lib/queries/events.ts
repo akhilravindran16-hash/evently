@@ -242,3 +242,30 @@ export function dateWindow(kind: "today" | "tomorrow" | "weekend" | "week" | "mo
       return { from: now, to: addDays(today, 31) };
   }
 }
+
+export interface SeatMapSeat { id: string; row: string; number: number; x: number; y: number; tier: string | null; available: boolean; section: string }
+export interface SeatMap { sections: { id: string; name: string }[]; seats: SeatMapSeat[] }
+
+/** Public seat map: positions, price tier and a plain available/unavailable flag (held seats whose hold has lapsed count as available). */
+export async function getSeatMap(eventId: string): Promise<SeatMap> {
+  const [sections, seats] = await Promise.all([
+    sql<{ id: string; name: string }[]>`select id, name from seat_sections where event_id = ${eventId} order by sort, name`,
+    sql<SeatMapSeat[]>`
+      select s.id, s.row_label as row, s.seat_number as number, coalesce(s.x, 0) as x, coalesce(s.y, 0) as y, s.ticket_type_id as tier, s.section_id as section,
+             (s.status = 'available' or (s.status = 'held' and exists (
+               select 1 from bookings b where b.id = s.held_by_booking and b.status = 'awaiting_payment' and b.expires_at < now()))) as available
+      from seats s where s.event_id = ${eventId}
+      order by s.y, s.x`,
+  ]);
+  return { sections, seats };
+}
+
+/** Seats picked on the map, with labels for checkout. Only seats of this event are returned. */
+export async function getSeatsByIds(eventId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  return sql<{ id: string; row: string; number: number; tier: string | null; section: string }[]>`
+    select s.id, s.row_label as row, s.seat_number as number, s.ticket_type_id as tier, ss.name as section
+    from seats s join seat_sections ss on ss.id = s.section_id
+    where s.event_id = ${eventId} and s.id in ${sql(ids)}
+    order by ss.sort, s.row_label, s.seat_number`;
+}

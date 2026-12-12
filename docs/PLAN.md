@@ -1,6 +1,6 @@
-# Evently: pre-implementation plan
+# TIVIO.ie: pre-implementation plan
 
-This document covers the seven deliverables the spec asks for before building: architecture, schema, screens, journeys, payment flow, fee model and milestones. The design direction comes from the Evently UI collage: near-black surfaces, a lime accent, large editorial type and full-bleed imagery.
+This document covers the seven deliverables the spec asks for before building: architecture, schema, screens, journeys, payment flow, fee model and milestones. The design direction comes from the TIVIO.ie UI collage: near-black surfaces, a lime accent, large editorial type and full-bleed imagery.
 
 ---
 

@@ -8,13 +8,13 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
-  title: { default: "Evently · Discover and book unforgettable events", template: "%s · Evently" },
+  title: { default: "TIVIO.ie · Discover and book unforgettable events", template: "%s · TIVIO.ie" },
   description: "Live music, parties, food, culture and more across Ireland and the UK. Book in seconds, tickets on your phone.",
-  applicationName: "Evently",
-  appleWebApp: { capable: true, title: "Evently", statusBarStyle: "black-translucent" },
+  applicationName: "TIVIO.ie",
+  appleWebApp: { capable: true, title: "TIVIO.ie", statusBarStyle: "black-translucent" },
   icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
-  openGraph: { type: "website", siteName: "Evently" },
+  openGraph: { type: "website", siteName: "TIVIO.ie" },
 };
 
 export const viewport: Viewport = {

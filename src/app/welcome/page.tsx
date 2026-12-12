@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { BrandMark } from "@/components/site/logo";
 
 export const metadata: Metadata = { title: "Welcome" };
 
@@ -9,9 +10,12 @@ export const metadata: Metadata = { title: "Welcome" };
 export default function WelcomePage() {
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-ink">
-      <div className="absolute inset-x-0 top-0 h-[62dvh]">
-        <Image src="/demo/hero.svg" alt="" fill priority sizes="448px" className="object-cover grayscale" unoptimized />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/40 to-ink" />
+      <div className="absolute inset-x-0 top-[14dvh] h-[52dvh]">
+        <Image src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=1200&q=75" alt="" fill priority sizes="448px" className="object-cover grayscale contrast-125" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/20 to-ink" />
+      </div>
+      <div className="relative flex justify-center pt-[calc(env(safe-area-inset-top)+48px)]">
+        <BrandMark tagline size="lg" className="items-center [&_img]:!h-[52px]" />
       </div>
       <div className="relative mt-auto flex flex-col gap-5 px-6 pb-[calc(env(safe-area-inset-bottom)+28px)]">
         <h1 className="text-[2.6rem] leading-[1.02] font-bold tracking-[-0.04em]">Discover and book unforgettable events</h1>

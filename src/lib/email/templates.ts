@@ -12,9 +12,9 @@ function layout(title: string, body: string) {
   return `<!doctype html><html><body style="margin:0;background:#0B0B0C;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#F4F4F2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#151517;border-radius:20px;padding:32px">
-<tr><td style="font-size:22px;font-weight:700;letter-spacing:-0.02em">Evently</td></tr>
+<tr><td style="font-size:22px;font-weight:700;letter-spacing:-0.02em"><span style="color:#d7ff3a">&#9654;</span> TIVIO<span style="color:#d7ff3a">.ie</span></td></tr>
 <tr><td style="padding-top:24px"><h1 style="margin:0 0 12px;font-size:24px;letter-spacing:-0.02em">${esc(title)}</h1>${body}</td></tr>
-<tr><td style="padding-top:32px;color:#8A8A8F;font-size:12px">You received this email because of a booking on Evently. <a style="color:#8A8A8F" href="${env.appUrl}/profile/settings">Email preferences</a></td></tr>
+<tr><td style="padding-top:32px;color:#8A8A8F;font-size:12px">You received this email because of a booking on TIVIO.ie. <a style="color:#8A8A8F" href="${env.appUrl}/profile/settings">Email preferences</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 

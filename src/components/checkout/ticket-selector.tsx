@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { money, moneyExact } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { SeatPicker, TIER_COLOURS, type PickerSeat } from "./seat-picker";
 
 interface T {
   id: string; name: string; description: string; kind: string; price_cents: number; currency: string; admits: number;
@@ -15,9 +16,22 @@ interface T {
 }
 interface Quote { subtotalCents: number; discountCents: number; feeCents: number; feeTaxCents: number; totalCents: number; ticketCount: number; promoError: string | null; error?: string }
 
-export function TicketSelector({ event, types, accessCode, canUseCode }: { event: { id: string; slug: string; currency: string }; types: T[]; accessCode: string | null; canUseCode: boolean }) {
+export function TicketSelector({ event, types, accessCode, canUseCode, seatMap }: {
+  event: { id: string; slug: string; currency: string }; types: T[]; accessCode: string | null; canUseCode: boolean;
+  seatMap?: { sections: { id: string; name: string }[]; seats: PickerSeat[] } | null;
+}) {
   const router = useRouter();
-  const [qty, setQty] = useState<Record<string, number>>({});
+  const [stepperQty, setQty] = useState<Record<string, number>>({});
+  const [seatIds, setSeatIds] = useState<string[]>([]);
+  const seatById = useMemo(() => new Map((seatMap?.seats ?? []).map((s) => [s.id, s])), [seatMap]);
+  // With a seat map, quantities come from the seats picked (one ticket per seat, priced by the seat's tier).
+  const qty = useMemo(() => {
+    if (!seatMap) return stepperQty;
+    const q: Record<string, number> = {};
+    for (const id of seatIds) { const t = seatById.get(id)?.tier; if (t) q[t] = (q[t] ?? 0) + 1; }
+    return q;
+  }, [seatMap, stepperQty, seatIds, seatById]);
+  const maxSeats = Math.min(10, ...types.map((t) => t.max_per_order));
   const [promo, setPromo] = useState("");
   const [promoDraft, setPromoDraft] = useState("");
   const [sheet, setSheet] = useState<null | "promo" | "code">(null);
@@ -53,13 +67,41 @@ export function TicketSelector({ event, types, accessCode, canUseCode }: { event
     const p = new URLSearchParams({ e: event.slug, items: items.map((i) => `${i.ticketTypeId}:${i.quantity}`).join(",") });
     if (promo && !quote?.promoError) p.set("promo", promo);
     if (accessCode) p.set("code", accessCode);
+    if (seatMap) p.set("seats", seatIds.join(","));
     router.push(`/checkout?${p}`);
   };
 
   return (
     <div className="flex flex-1 flex-col gap-3 pb-40 md:pb-6">
       {types.length === 0 ? <p className="rounded-card bg-surface p-5 text-muted">No tickets are available right now.</p> : null}
-      {types.map((t) => {
+      {seatMap ? (
+        <>
+          <SeatPicker seats={seatMap.seats} sections={seatMap.sections} tiers={types} selected={seatIds} max={maxSeats}
+            onToggle={(id) => setSeatIds((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))} />
+          <div className="rounded-card bg-surface p-5 ring-1 ring-transparent" aria-live="polite">
+            <p className="font-semibold">Your seats</p>
+            {seatIds.length === 0 ? <p className="mt-1 text-sm text-muted">Tap seats on the map to pick them. The colour shows the price.</p> : (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {seatIds.map((id) => {
+                  const st = seatById.get(id)!;
+                  const ti = types.findIndex((t) => t.id === st.tier);
+                  return (
+                    <li key={id}>
+                      <button onClick={() => setSeatIds((s) => s.filter((x) => x !== id))} aria-label={`Remove row ${st.row} seat ${st.number}`}
+                        className="flex items-center gap-2 rounded-full bg-raised py-1.5 pr-3 pl-2 text-sm">
+                        <span className="size-3 rounded-full" style={{ background: TIER_COLOURS[ti % TIER_COLOURS.length] }} />
+                        Row {st.row} · Seat {st.number}<span className="text-faint">{types[ti] ? (types[ti].price_cents === 0 ? "Free" : moneyExact(types[ti].price_cents, types[ti].currency)) : ""}</span>
+                        <span aria-hidden className="text-faint">×</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </>
+      ) : null}
+      {!seatMap && types.map((t) => {
         const notYet = t.sales_start && new Date(t.sales_start).getTime() > now;
         const ended = t.sales_end && new Date(t.sales_end).getTime() <= now;
         const soldOut = t.remaining <= 0;

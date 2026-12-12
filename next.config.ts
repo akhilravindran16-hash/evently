@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   // Image uploads go through Server Actions. Vercel caps request bodies at 4.5 MB, so stay under it.
   experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
+    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }, { protocol: "https", hostname: "images.unsplash.com" }],
   },
   async headers() {
     return [

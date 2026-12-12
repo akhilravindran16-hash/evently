@@ -19,7 +19,7 @@ export default async function AdminPayouts() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <div><h1 className="text-[28px] font-semibold tracking-tight">Payouts</h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted">Ticket money is charged as Stripe destination charges: funds land in each organiser&apos;s connected Stripe balance and Stripe pays them out. Evently never holds organiser funds in its own bank account. Payout data below comes from Stripe webhooks.</p></div>
+        <p className="mt-1 max-w-3xl text-sm text-muted">Ticket money is charged as Stripe destination charges: funds land in each organiser&apos;s connected Stripe balance and Stripe pays them out. TIVIO.ie never holds organiser funds in its own bank account. Payout data below comes from Stripe webhooks.</p></div>
       <h2 className="font-semibold">Connected accounts</h2>
       <DataTable head={["Organiser", "Stripe account", "Transfers", "Details", "Net sales (EUR)", "Paid out", "Last sync"]} empty="No organiser has started Stripe onboarding yet." rows={accounts.map((a) => [
         a.name, <span key="i" className="font-mono text-xs">{a.provider_account_id}</span>, <Badge key="t" tone={a.transfers_status === "active" ? "success" : "warning"}>{a.transfers_status}</Badge>,

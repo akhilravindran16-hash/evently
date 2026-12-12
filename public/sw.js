@@ -7,7 +7,7 @@
  *   across users. Everything else marked no-store, APIs, checkout and portals
  *   are never cached.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `evently-static-${VERSION}`;
 const PAGES = `evently-pages-${VERSION}`;
 const TICKETS = "evently-tickets"; // private, per device

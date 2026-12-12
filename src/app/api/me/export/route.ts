@@ -9,6 +9,6 @@ export async function GET() {
   if (!(await rateLimit(`export:${s.userId}`, 5, 3600))) return new Response("Too many requests", { status: 429 });
   const data = await exportAccount(s.userId);
   return new Response(JSON.stringify(data, null, 2), {
-    headers: { "content-type": "application/json", "content-disposition": `attachment; filename="evently-data-${new Date().toISOString().slice(0, 10)}.json"`, "cache-control": "private, no-store" },
+    headers: { "content-type": "application/json", "content-disposition": `attachment; filename="tivio-data-${new Date().toISOString().slice(0, 10)}.json"`, "cache-control": "private, no-store" },
   });
 }

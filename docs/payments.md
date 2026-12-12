@@ -3,19 +3,19 @@
 ## Money flow
 
 ```
-Customer card ──► Stripe PaymentIntent on the Evently platform account
+Customer card ──► Stripe PaymentIntent on the TIVIO.ie platform account
                     │  transfer_data.destination = organiser's connected account
-                    │  application_fee_amount     = Evently's fee (commission + VAT on it)
+                    │  application_fee_amount     = TIVIO.ie's fee (commission + VAT on it)
                     ▼
         Organiser's Stripe balance ──► payouts to their bank (Stripe schedule)
 ```
 
 - **Destination charges** (`src/lib/payments/stripe-provider.ts`). The customer
-  pays Evently as merchant of record for the booking fee; the ticket value is
+  pays TIVIO.ie as merchant of record for the booking fee; the ticket value is
   transferred to the organiser automatically. Stripe processing fees are paid
   by the platform and estimated per rule (`processing_percent_bps`, `processing_fixed_cents`)
   so the admin ledger shows platform net.
-- **No pooled funds.** Ticket money never sits in an Evently bank account, and
+- **No pooled funds.** Ticket money never sits in an TIVIO.ie bank account, and
   there is no customer wallet or stored balance.
 - **Free bookings** skip Stripe entirely and are confirmed in the same transaction.
 
@@ -27,7 +27,7 @@ Customer card ──► Stripe PaymentIntent on the Evently platform account
 2. `startPayment` creates the PaymentIntent with the snapshot's total and
    application fee, idempotency key = booking id.
 3. The browser confirms with Stripe Elements. Card data goes straight to
-   Stripe; Evently never sees or stores card numbers.
+   Stripe; TIVIO.ie never sees or stores card numbers.
 4. Tickets are issued only by `verifyAndFulfil`, which retrieves the
    PaymentIntent server-side and checks amount, currency, metadata and status.
    It runs from the `payment_intent.succeeded` webhook and from the
@@ -42,7 +42,7 @@ Customer card ──► Stripe PaymentIntent on the Evently platform account
 Accounts v2 (`src/lib/payments/connect.ts`):
 
 - Created with `dashboard: "express"`, the `recipient` configuration requesting
-  `stripe_balance.stripe_transfers`, and Evently as fees and losses collector.
+  `stripe_balance.stripe_transfers`, and TIVIO.ie as fees and losses collector.
 - Onboarding uses an Account Link (`account_onboarding`); the Finance page uses
   an `account_dashboard` link for payouts and tax details.
 - Status is synced from v2 thin events at `/api/webhooks/stripe-accounts`.

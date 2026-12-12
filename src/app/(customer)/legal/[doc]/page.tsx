@@ -21,7 +21,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-6 px-5 pb-10 md:px-10">
       <PageHeader title={d.title} subtitle={`Last updated ${formatLongDate(d.updated)}`} />
-      <Notice tone="warning">Draft for review. This text has not yet been approved by a solicitor and will be finalised before Evently accepts live payments.</Notice>
+      <Notice tone="warning">Draft for review. This text has not yet been approved by a solicitor and will be finalised before TIVIO.ie accepts live payments.</Notice>
       <p className="text-lg text-muted">{d.summary}</p>
       {d.sections.map((s) => (
         <section key={s.heading} className="flex flex-col gap-2">

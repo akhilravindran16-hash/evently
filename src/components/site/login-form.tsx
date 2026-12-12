@@ -13,7 +13,7 @@ export function LoginForm({ next, defaultEmail, mode, supabase, devAuth, initial
   if (state?.sent) return <Notice tone="success">{state.sent}</Notice>;
   return (
     <div className="flex flex-col gap-5">
-      {devAuth ? <Notice tone="warning">Development sign-in: enter any email. Demo accounts: admin@evently.test, alex@evently.test, sam@evently.test.</Notice> : null}
+      {devAuth ? <Notice tone="warning">Development sign-in: enter any email. Demo accounts: admin@tivio.test, alex@tivio.test, sam@tivio.test.</Notice> : null}
       <form action={action} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
         <input type="hidden" name="mode" value={m} />

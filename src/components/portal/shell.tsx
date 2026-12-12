@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { NavIcon, type NavIconName } from "./nav-icon";
+import { BrandMark } from "@/components/site/logo";
 
 export interface NavItem { href: string; label: string; icon: NavIconName; exact?: boolean }
 
@@ -25,8 +26,8 @@ export function PortalShell({ role, nav, footer, topRight, children }: { role: s
   );
   const brand = (
     <Link href="/" className="block px-2">
-      <span className="block text-[26px] leading-none font-bold tracking-[-0.04em]">Evently</span>
-      <span className="mt-1 block text-sm text-muted">{role}</span>
+      <BrandMark tagline size="sm" className="[&_img]:!h-[34px] [&>span]:text-[12px]" />
+      <span className="mt-4 block text-[15px] font-semibold text-fg">{role}</span>
     </Link>
   );
   return (
@@ -38,7 +39,7 @@ export function PortalShell({ role, nav, footer, topRight, children }: { role: s
       </aside>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/5 bg-ink/90 px-4 backdrop-blur md:hidden">
         <button aria-label="Menu" onClick={() => setOpen(true)} className="flex size-10 items-center justify-center rounded-full bg-raised"><Menu className="size-5" /></button>
-        <span className="text-lg font-bold tracking-tight">Evently <span className="font-normal text-muted">{role}</span></span>
+        <span className="flex items-center gap-2"><BrandMark size="sm" /><span className="text-sm text-muted">{role}</span></span>
         <div className="flex size-10 items-center justify-center">{topRight}</div>
       </header>
       {open ? (
